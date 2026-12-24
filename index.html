@@ -2,15 +2,205 @@
 
 <head>
   <meta charset="UTF-8">
-  <script language="javascript" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.6.0/p5.min.js"></script>
-  <script language="javascript" type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/0.6.0/addons/p5.dom.min.js"></script>
-  <script language="javascript" type="text/javascript" src="nn/nn.js"></script>
+  <script language="javascript" type="text/javascript" src="libraries/p5.min.js"></script>
+  <script language="javascript" type="text/javascript" src="libraries/mermaid.min.js"></script>
   <script language="javascript" type="text/javascript" src="nn/matrix.js"></script>
+  <script language="javascript" type="text/javascript" src="nn/nn.js"></script>
+  <script language="javascript" type="text/javascript" src="assets.js"></script>
+  <script language="javascript" type="text/javascript" src="config.js"></script>
+  <script language="javascript" type="text/javascript" src="chart.js"></script>
+  <script language="javascript" type="text/javascript" src="research.js"></script>
+  <script language="javascript" type="text/javascript" src="architecture.js"></script>
   <script language="javascript" type="text/javascript" src="sketch.js"></script>
   <script language="javascript" type="text/javascript" src="ga.js"></script>
   <script language="javascript" type="text/javascript" src="bird.js"></script>
   <script language="javascript" type="text/javascript" src="pipe.js"></script>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/css/bootstrap.min.css" integrity="sha384-9gVQ4dYFwwWSjIDZnLEWnxCjeSWFphJiwGPXr1jddIhOegiu1FwO5qRGvFXOdJZ4" crossorigin="anonymous">
+  <link rel="stylesheet" href="libraries/bootstrap.min.css">
+  <style>
+    body {
+      background: linear-gradient(180deg, #edf5ff 0%, #f7f1f8 52%, #f2f8f4 100%);
+      background-attachment: fixed;
+      color: #2f3a48;
+    }
+    #canvascontainer canvas {
+      max-width: 100%;
+      height: auto !important;
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(38, 60, 95, .18);
+    }
+    .card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(38, 60, 95, .10);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
+      border-bottom: 1px solid #eaf0f7;
+    }
+    .card-body { background: #ffffff; }
+    .btn-lg { border-radius: 10px; }
+    .ga-chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      border: 1px solid #eaf0f7;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+      overflow: hidden;
+    }
+    #gaChart { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .ga-status { font-size: .72rem; padding: .4rem .62rem; border-radius: 999px; font-weight: 600; }
+    .ga-status-training { background: #e8f1ff; color: #1f5fc4; }
+    .ga-status-testing { background: #fff3d6; color: #9a6700; }
+    .ga-stat {
+      height: 100%;
+      padding: 10px 8px;
+      border: 1px solid #e9eff7;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    }
+    .ga-stat-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #6b7785; font-weight: 600; }
+    .ga-stat-value { font-size: 1.4rem; font-weight: 700; color: #2c3a4b; margin-top: 2px; }
+    .ga-legend { display: flex; flex-wrap: wrap; gap: .45rem .55rem; font-size: .82rem; color: #495057; }
+    .ga-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: 3px 9px;
+      border: 1px solid #edf1f7;
+      border-radius: 999px;
+      background: #f8fafd;
+    }
+    .ga-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+    .ga-swatch-dash { height: 0; border-top: 2px dashed #7b8794; background: transparent; }
+    .ga-swatch-band { height: 10px; background: rgba(47, 125, 246, .13); }
+    .ga-swatch-live {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #2f7df6;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2f7df6 35%, transparent 40%);
+    }
+    .ga-tooltip {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      z-index: 10;
+      min-width: 185px;
+      padding: .55rem .7rem;
+      border-radius: .55rem;
+      background: linear-gradient(180deg, rgba(25, 32, 44, .97) 0%, rgba(17, 23, 33, .97) 100%);
+      box-shadow: 0 10px 26px rgba(10, 20, 35, .28);
+      color: #fff;
+      font-size: .78rem;
+      line-height: 1.55;
+      white-space: nowrap;
+      transform: translateX(-50%);
+    }
+    #fps { font-weight: 600; font-size: .78rem; }
+    .ga-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      font-size: .82rem;
+      font-weight: 600;
+      color: #495057;
+    }
+    .ga-mini-value { color: #8b5cf6; font-size: .95rem; font-weight: 700; }
+    .ga-diversity-wrap {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      margin-top: 6px;
+      border: 1px solid #eaf0f7;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+      overflow: hidden;
+    }
+    #gaDiversityChart { display: block; width: 100%; height: 100%; }
+    .experiment-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem .6rem;
+      padding: .65rem .75rem;
+      margin-bottom: .45rem;
+      border: 1px solid #e9eff7;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    }
+    .exp-field { display: flex; align-items: center; gap: .4rem; }
+    .exp-field label { margin: 0; font-size: .8rem; font-weight: 600; color: #5b6675; }
+    .exp-field input { width: 120px; }
+    .exp-active { font-size: .82rem; color: #5b6675; }
+    .exp-sep { display: inline-block; width: 1px; height: 24px; margin: 0 .2rem; background: #e3eaf3; }
+    .report-h {
+      margin-top: .35rem;
+      margin-bottom: .45rem;
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #5b6675;
+    }
+    .report-text { font-size: .9rem; line-height: 1.65; color: #384556; margin-bottom: 1rem; }
+    .report-list { padding-left: 1.15rem; margin: 0; font-size: .86rem; line-height: 1.7; color: #384556; }
+    .report-list li { margin-bottom: .25rem; }
+    .report-panel {
+      padding: .65rem .75rem;
+      border: 1px solid #e9eff7;
+      border-radius: 12px;
+      background: #fbfcff;
+    }
+    .report-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: .75rem;
+      font-size: .8rem;
+      padding: .28rem 0;
+      border-bottom: 1px dashed #edf1f7;
+    }
+    .report-kv:last-child { border-bottom: none; }
+    .report-kv span { color: #6b7785; }
+    .report-kv strong { color: #2f3a48; text-align: right; font-weight: 600; }
+    .report-eval-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      font-size: .8rem;
+      padding: .3rem 0;
+      border-bottom: 1px dashed #edf1f7;
+    }
+    .report-eval-summary { font-size: .8rem; color: #5b6675; margin-top: .45rem; }
+    .nn-diagram {
+      width: 100%;
+      overflow-x: auto;
+      padding: .75rem .5rem;
+      border: 1px solid #eaf0f7;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .nn-diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    #nnBreakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: .6rem;
+    }
+    .nn-note {
+      padding: .6rem .7rem;
+      border: 1px solid #edf1f7;
+      border-radius: 10px;
+      background: #f8fafd;
+      font-size: .82rem;
+      line-height: 1.55;
+      color: #4b5868;
+    }
+    .nn-note strong { color: #2f3a48; }
+    .nn-note code { color: #1f5fc4; background: #e8f1ff; padding: 1px 4px; border-radius: 4px; }
+  </style>
   <title>Kuda Belajar Terbang</title>
 </head>
 
@@ -28,18 +218,161 @@
             <h5 class="card-header" id="mode">Now Training</h5>
             <div class="card-body">
             <form>          
-              <label for="speedSlider">Speed: </label> <span id="speed" class="badge badge-warning">1</span>
-              <input id="speedSlider" type="range" class="custom-range" min="1" max="10" value="1"> 
+              <div class="d-flex justify-content-between align-items-center">
+                <div><label for="speedSlider">Speed: </label> <span id="speed" class="badge badge-warning">1</span></div>
+                <span id="fps" class="badge badge-dark">-- fps</span>
+              </div>
+              <input id="speedSlider" type="range" class="custom-range" min="1" max="20" value="1"> 
+              <small class="text-muted d-block mb-2">Extreme mode: up to 20x simulation speed, target 60 FPS.</small>
             </form>
               <p class="h4"> High score: <span id="hs" class="badge badge-danger">0</span> </p>
-              <p class="h4"> Number of mutation: <span id="nm" class="badge badge-info">0</span> </p>
+              <p class="h4"> Pipes passed: <span id="nm" class="badge badge-info">0</span> </p>
               <p class="h4"> All time high score: <span id="ahs" class="badge badge-success">0</span> </p>
+              <p class="h6 mb-3">
+                Adaptive mutation:
+                <span id="mutRate" class="badge badge-light border">10.0%</span>
+                <span id="mutStrength" class="badge badge-light border">σ 0.50</span>
+                <span id="mutStagnation" class="badge badge-light border">stagnan 0</span>
+              </p>
               <button type="button" id="best" class="btn btn-primary btn-lg">Run Best</button>
               <button type="button" id="stop" class="btn btn-danger btn-lg">Stop Game</button>
             </div>
           </div>
       </div>
-	  <br>
+      <br>
+      <div class="col-12">
+        <div class="card" id="ga-card">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center flex-wrap" style="gap: .6rem">
+              <h5 class="mb-0">Genetic Algorithm Curve</h5>
+              <span id="gaStatus" class="badge ga-status ga-status-training">Training</span>
+            </div>
+            <div class="mt-2 mt-sm-0">
+              <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary">Export CSV</button>
+              <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary">Reset Chart</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row text-center mb-3" style="row-gap: .5rem">
+              <div class="col-6 col-md">
+                <div class="ga-stat">
+                  <div class="ga-stat-label">Generation</div>
+                  <div class="ga-stat-value" id="statGen">-</div>
+                </div>
+              </div>
+              <div class="col-6 col-md">
+                <div class="ga-stat">
+                  <div class="ga-stat-label">Best</div>
+                  <div class="ga-stat-value" id="statBest">-</div>
+                </div>
+              </div>
+              <div class="col-6 col-md">
+                <div class="ga-stat">
+                  <div class="ga-stat-label">Mean</div>
+                  <div class="ga-stat-value" id="statMean">-</div>
+                </div>
+              </div>
+              <div class="col-6 col-md">
+                <div class="ga-stat">
+                  <div class="ga-stat-label">Median</div>
+                  <div class="ga-stat-value" id="statMedian">-</div>
+                </div>
+              </div>
+              <div class="col-6 col-md">
+                <div class="ga-stat">
+                  <div class="ga-stat-label">All-time best</div>
+                  <div class="ga-stat-value" id="statAllTime">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="ga-chart-wrap">
+              <canvas id="gaChart"></canvas>
+              <div id="gaTooltip" class="ga-tooltip"></div>
+            </div>
+            <div class="ga-legend mt-3">
+              <span><i class="ga-swatch" style="background: #2f7df6"></i>Best score</span>
+              <span><i class="ga-swatch" style="background: #f08a24"></i>Mean</span>
+              <span><i class="ga-swatch" style="background: #22a06b"></i>Median</span>
+              <span><i class="ga-swatch ga-swatch-dash"></i>All-time best</span>
+              <span><i class="ga-swatch ga-swatch-band"></i>Min-max range</span>
+              <span><i class="ga-swatch ga-swatch-live"></i>In progress (live)</span>
+            </div>
+            <div class="ga-mini-head mt-3">
+              <span>Population diversity (mean genome distance to best)</span>
+              <span class="ga-mini-value" id="statDiversity">-</span>
+            </div>
+            <div class="ga-diversity-wrap">
+              <canvas id="gaDiversityChart"></canvas>
+            </div>
+            <small class="text-muted d-block mt-2">
+              Scores are raw frames survived per generation (population 100). No score or generation cap:
+              a generation ends only when every bird crashes, and the current generation is plotted live
+              as a dashed line. Mutation adapts automatically based on stagnation; mode "Run Best" is
+              testing and is not recorded.
+            </small>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="col-12">
+        <div class="card" id="nn-card">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center flex-wrap" style="gap: .6rem">
+              <h5 class="mb-0">Neural Network Architecture</h5>
+              <span id="nnParams" class="badge ga-status ga-status-training">6 → 12 → 2</span>
+            </div>
+            <small class="text-muted">Diagram dirender dengan Mermaid.js dari konfigurasi aktif</small>
+          </div>
+          <div class="card-body">
+            <div id="nnArchitecture" class="nn-diagram">Memuat diagram arsitektur...</div>
+            <div id="nnBreakdown" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="col-12">
+        <div class="card" id="report-card">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center flex-wrap" style="gap: .6rem">
+              <h5 class="mb-0">Research Report</h5>
+              <span id="reportBadge" class="badge ga-status ga-status-training">Auto-generated</span>
+            </div>
+            <div class="mt-2 mt-sm-0">
+              <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary">Download Report (.md)</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="experiment-bar">
+              <div class="exp-field">
+                <label for="seedInput">Seed</label>
+                <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
+              </div>
+              <button type="button" id="applySeed" class="btn btn-sm btn-primary">Apply Seed &amp; Restart</button>
+              <span class="exp-active">Active seed: <span id="activeSeed" class="badge badge-primary">12345</span></span>
+              <span class="exp-sep"></span>
+              <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success">Save Brain</button>
+              <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success">Load Brain</button>
+              <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info">Evaluate Best</button>
+            </div>
+            <small id="brainSavedInfo" class="text-muted d-block mb-3">Belum ada brain tersimpan</small>
+            <div class="row">
+              <div class="col-lg-7">
+                <h6 class="report-h">Abstract</h6>
+                <p id="reportAbstract" class="report-text"></p>
+                <h6 class="report-h">Temuan Utama</h6>
+                <ul id="reportFindings" class="report-list"></ul>
+              </div>
+              <div class="col-lg-5">
+                <h6 class="report-h">Uji Generalisasi (unseen pipe seeds)</h6>
+                <div id="reportEval" class="report-panel"></div>
+                <h6 class="report-h mt-3">Setup Eksperimen</h6>
+                <div id="reportSetup" class="report-panel"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br>
 	</div>
   </div>
 </body>

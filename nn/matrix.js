@@ -44,7 +44,9 @@ class Matrix {
   }
 
   randomize() {
-    return this.map(e => Math.random() * 2 - 1);
+    // Use p5's seeded random() when available so experiments are reproducible
+    let rng = typeof random === 'function' ? random : Math.random;
+    return this.map(() => rng() * 2 - 1);
   }
 
   add(n) {

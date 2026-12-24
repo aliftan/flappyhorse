@@ -6,7 +6,7 @@
 // https://youtu.be/cXgA1d_E-jY&
 
 // How big is the population
-let totalPopulation = 100;
+let totalPopulation = GAME_CONFIG.populationSize;
 // All active birds (not yet collided with pipe)
 let activeBirds = [];
 // All birds for any given population
@@ -26,6 +26,8 @@ var bgX;
 // Interface elements
 let speedSlider;
 let speedSpan;
+let fpsSpan;
+let fpsTick = 0;
 let highScoreSpan;
 let allTimeHighScoreSpan;
 let numberMutationSpan;
@@ -36,25 +38,32 @@ let highScore = 0;
 let numberMutation = 0;
 
 // Training or just showing the current best
+let bestBird = null;
 let runBest = false;
 let runBestButton;
 let runStop = false;
 let runStopButton;
 
+// Decorative animated clouds and live chart cadence
+let clouds = [];
+let liveChartTick = 0;
+
 function preload() {
-  birdSprite = loadImage('graphics/train.png');
-  bgImg = loadImage('graphics/background.png');
-  pipeBodySprite = loadImage('graphics/pipe_marshmallow_fix.png');
-  pipePeakSprite = loadImage('graphics/pipe_marshmallow_fix.png');
+  birdSprite = loadImage(GAME_ASSETS.bird);
+  bgImg = loadImage(GAME_ASSETS.background);
+  pipeBodySprite = loadImage(GAME_ASSETS.pipe);
+  pipePeakSprite = loadImage(GAME_ASSETS.pipe);
 }
 
 function setup() {
-  let canvas = createCanvas(1120, 630);
+  let canvas = createCanvas(GAME_CONFIG.width, GAME_CONFIG.height);
   canvas.parent('canvascontainer');
+  frameRate(60);
 
   // Access the interface elements
   speedSlider = select('#speedSlider');
   speedSpan = select('#speed');
+  fpsSpan = select('#fps');
   highScoreSpan = select('#hs');
   allTimeHighScoreSpan = select('#ahs');
   numberMutationSpan = select('#nm');
@@ -63,12 +72,38 @@ function setup() {
   runBestButton.mousePressed(toggleState1);
   runStopButton = select('#stop');  
   runStopButton.mousePressed(toggleState2);
+  initGAChart();
+  initResearchUI();
+  initNNArchitecture();
+
+  // Seed the deterministic RNG before creating clouds and population
+  applySeedToRNG(readSeedInput());
+
+  // Decorative parallax clouds (deterministic, do not consume simulation RNG)
+  initClouds();
 
   // Create a population
   for (let i = 0; i < totalPopulation; i++) {
     let bird = new Bird();
     activeBirds[i] = bird;
     allBirds[i] = bird;
+  }
+  updateGAStatus('Training - Generation ' + generation, 'training');
+  updateMutationDisplay();
+  updateResearchReport();
+}
+
+// Deterministic decorative clouds so visuals never alter simulation RNG
+function initClouds() {
+  clouds = [];
+  for (let i = 0; i < 7; i++) {
+    clouds.push({
+      x: -100 + i * 175,
+      y: 40 + ((i * 53) % 210),
+      scale: 0.65 + ((i * 37) % 70) / 100,
+      speed: 0.16 + ((i * 29) % 28) / 100,
+      alpha: 70 + ((i * 23) % 55)
+    });
   }
 }
 
@@ -78,25 +113,36 @@ function toggleState1() {
 
   // Show the best bird
   if (runBest) {
+    if (!bestBird && activeBirds.length > 0) {
+      bestBird = activeBirds[0];
+    }
+    // Do not record a partial generation when training is interrupted
+    if (generationFrames > 0) {
+      nextGeneration();
+      generation += 1;
+      generationFrames = 0;
+    }
+    discardGALivePoint();
     resetGame();
     runBestButton.html('Continue Training');
     modeTitleSpan.html('Testing!');
+    updateGAStatus('Testing best bird (not recorded)', 'testing');
 
     // Go train some more
   } else {
-    nextGeneration();
+    resetGame();
     runBestButton.html('Run Best');
     modeTitleSpan.html('Training!');
-  } 
-
+    updateGAStatus('Training - Generation ' + generation, 'training');
+  }
+  updateResearchReport();
 }
 
 function toggleState2() { 
   runStop = !runStop;
 
-  // Stop the game
+  // Freeze/resume the simulation exactly where it left off
   if (runStop) {
-    resetGame();
     noLoop();
     runStopButton.html('Restart');
   } else {
@@ -107,9 +153,19 @@ function toggleState2() {
 
 function draw() {
   background(bgImg);
-  
+  drawSkyEffects();
+
+  // Real FPS readout (target 60 FPS, up to 20x simulation speed)
+  fpsTick += 1;
+  if (fpsTick >= 15) {
+    fpsTick = 0;
+    if (fpsSpan) {
+      fpsSpan.html(Math.round(frameRate()) + ' fps');
+    }
+  }
+
   // Should we speed up cycles per frame
-  let cycles = speedSlider.value();
+  let cycles = Number(speedSlider.value());
   speedSpan.html(cycles + 'x');
 
 
@@ -129,15 +185,16 @@ function draw() {
     if (runBest) {
       bestBird.think(pipes);
       bestBird.update();
+      let bestHit = false;
       for (let j = 0; j < pipes.length; j++) {
         // Start over, bird hit pipe
         if (pipes[j].hits(bestBird)) {
-          resetGame();
+          bestHit = true;
           break;
         }        
       }
 
-      if (bestBird.bottomTop()) {
+      if (bestHit || bestBird.bottomTop()) {
         resetGame();
       }
       // Or are we running all the active birds
@@ -149,27 +206,35 @@ function draw() {
         bird.update();
 
         // Check all the pipes
+        let hitPipe = false;
         for (let j = 0; j < pipes.length; j++) {
-          // It's hit a pipe
-          if (pipes[j].hits(activeBirds[i])) {
-            // Remove this bird
-            activeBirds.splice(i, 1);                    
+          if (pipes[j].hits(bird)) {
+            hitPipe = true;
             break;
           }
         }
 
-        if (bird.bottomTop()) {
-          activeBirds.splice(i, 1);          
+        if (hitPipe || bird.bottomTop()) {
+          // Remove this bird
+          activeBirds.splice(i, 1);
         }
 
       }
     }
 
-    // Add a new pipe every so often
-    if (counter % 75 == 0) {
+    // Add a new pipe every so often (harder: faster pipes, tighter spacing)
+    if (counter % GAME_CONFIG.pipeInterval == 0) {
       pipes.push(new Pipe());
     }
     counter++;
+
+    // Advance training generation; it ends naturally when all birds crash
+    if (!runBest) {
+      generationFrames += 1;
+      if (activeBirds.length === 0) {
+        finishGeneration();
+      }
+    }
   }
 
   // What is highest score of the current population
@@ -212,6 +277,19 @@ function draw() {
   allTimeHighScoreSpan.html(highScore);
   numberMutationSpan.html(numberMutation);
 
+  // Live research point for the generation currently in progress
+  if (!runBest) {
+    liveChartTick += 1;
+    if (liveChartTick === 1 || liveChartTick % 5 === 0) {
+      updateGALiveGeneration(computeGenerationStats(false));
+      updateGAStatus('Training - Generation ' + generation + ' (live)', 'training');
+    }
+    if (liveChartTick === 1 || liveChartTick % 30 === 0) {
+      updateResearchReport();
+    }
+  } else {
+    updateGAStatus('Testing best bird (not recorded)', 'testing');
+  }
 
   // Draw everything!
   for (let i = 0; i < pipes.length; i++) {
@@ -219,16 +297,48 @@ function draw() {
   }
 
   if (runBest) {
-    bestBird.show();
+    bestBird.show(true);
   } 
   else {
     for (let i = 0; i < activeBirds.length; i++) {
       activeBirds[i].show();
     }
-    // If we're out of birds go to the next generation
-    if (activeBirds.length == 0) {
-      nextGeneration();
-    }
   }
 
+}
+
+// Animated sky decoration: soft sun glow and drifting parallax clouds
+function drawSkyEffects() {
+  noStroke();
+
+  // Soft sun in the upper right
+  fill(255, 249, 214, 18);
+  ellipse(width - 165, 112, 250, 250);
+  fill(255, 249, 214, 32);
+  ellipse(width - 165, 112, 170, 170);
+  fill(255, 247, 210, 235);
+  ellipse(width - 165, 112, 92, 92);
+
+  // Drifting clouds
+  for (let i = 0; i < clouds.length; i++) {
+    let c = clouds[i];
+    c.x -= c.speed;
+    if (c.x < -160) {
+      c.x = width + 160;
+      c.y = 40 + ((i * 71 + Math.floor(c.x)) % 210);
+    }
+    fill(255, 255, 255, c.alpha);
+    ellipse(c.x, c.y, 92 * c.scale, 38 * c.scale);
+    ellipse(c.x - 34 * c.scale, c.y + 8 * c.scale, 62 * c.scale, 28 * c.scale);
+    ellipse(c.x + 36 * c.scale, c.y + 6 * c.scale, 70 * c.scale, 30 * c.scale);
+    ellipse(c.x + 4 * c.scale, c.y - 16 * c.scale, 58 * c.scale, 34 * c.scale);
+  }
+
+  // Soft warm light near the top edge
+  let ctx = drawingContext;
+  let glow = ctx.createLinearGradient(0, 0, 0, 160);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, 160);
 }
