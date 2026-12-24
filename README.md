@@ -27,6 +27,9 @@ works offline and from `file://`.
 
 ## Features
 
+- **Full-width responsive UI**: full-bleed game canvas with a dashboard below
+  (no centered container): a compact control toolbar, full-width GA chart, and
+  side-by-side architecture and research report cards on desktop.
 - **Neuroevolution loop**: a population of 100 birds, each controlled by a
   6 → 12 → 2 sigmoid neural network (110 parameters).
 - **Unbounded generations**: no score or generation cap. A generation ends only
