@@ -24,13 +24,63 @@ function initResearchUI() {
   if (testButton) {
     testButton.addEventListener('click', handleRunAllTests);
   }
+  let closeModalButton = document.getElementById('closeTestModal');
+  if (closeModalButton) {
+    closeModalButton.addEventListener('click', closeTestModal);
+  }
+  let modal = document.getElementById('testModal');
+  if (modal) {
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeTestModal();
+      }
+    });
+  }
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeTestModal();
+    }
+  });
   syncDifficultySelect(GAME_CONFIG.difficulty);
   updateSavedBrainInfo();
   updateMutationDisplay();
-  updateStressInfo();
-  renderStressResult();
+  updateTestInfo();
+  renderTestModal();
   resetTestStatus();
   updateResearchReport();
+}
+
+function updateTestInfo() {
+  let info = document.getElementById('testModalInfo');
+  if (!info) {
+    return;
+  }
+  let targetPipes = Math.floor(GAME_CONFIG.stressTestMaxFrames /
+    GAME_CONFIG.pipeInterval);
+  info.textContent = 'Generalisasi ' + GAME_CONFIG.evaluationSeeds.length +
+    ' seed × ' + formatGAScore(GAME_CONFIG.evaluationMaxFrames) +
+    ' frame · stress ' + GAME_CONFIG.stressTestSeeds.length + ' seed × ' +
+    formatGAScore(GAME_CONFIG.stressTestMaxFrames) + ' frame (~' +
+    targetPipes + ' pipa) · ' + getDifficultyLabel(GAME_CONFIG.difficulty);
+}
+
+function openTestModal() {
+  let modal = document.getElementById('testModal');
+  if (!modal) {
+    return;
+  }
+  updateTestInfo();
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTestModal() {
+  let modal = document.getElementById('testModal');
+  if (!modal || modal.hidden) {
+    return;
+  }
+  modal.hidden = true;
+  document.body.style.overflow = '';
 }
 
 function resetTestStatus() {
@@ -141,6 +191,8 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   testRunning = false;
   setTestButtonRunning(false);
   resetTestStatus();
+  closeTestModal();
+  clearTestModalContent();
   resetGAHistory();
 
   activeBirds = [];
@@ -156,8 +208,8 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   }
   resetGame();
   updateMutationDisplay();
-  updateStressInfo();
-  renderStressResult();
+  updateTestInfo();
+  renderTestModal();
   updateGAStatus('Latih · Gen ' + generation, 'training');
   updateSavedBrainInfo();
   updateResearchReport();
@@ -345,34 +397,34 @@ function percentileFromSorted(sorted, p) {
   return sorted[Math.max(0, Math.min(sorted.length - 1, index))];
 }
 
-function updateStressInfo() {
-  let info = document.getElementById('stressInfo');
-  if (!info) {
-    return;
+function buildGeneralizationHtml(g) {
+  let badgeClass = g.passCount === g.results.length ?
+    'badge-success' : (g.passCount > 0 ? 'badge-warning' : 'badge-danger');
+  let rows = '';
+  for (let i = 0; i < g.results.length; i++) {
+    let r = g.results[i];
+    rows += '<div class="report-eval-row">' +
+      '<span>Seed ' + r.seed + '</span>' +
+      '<strong>' + formatGAScore(r.score) + ' frame</strong>' +
+      '<span class="badge ' + (r.passed ? 'badge-success' : 'badge-secondary') + '">' +
+      (r.passed ? 'LULUS' : 'BELUM') + '</span></div>';
   }
-  let targetPipes = Math.floor(GAME_CONFIG.stressTestMaxFrames /
-    GAME_CONFIG.pipeInterval);
-  info.textContent = GAME_CONFIG.stressTestSeeds.length + ' seed baru × ' +
-    formatGAScore(GAME_CONFIG.stressTestMaxFrames) + ' frame (~' + targetPipes +
-    ' pipa) · ' + getDifficultyLabel(GAME_CONFIG.difficulty);
+  return '<h6 class="report-h">Uji Generalisasi</h6>' +
+    '<div class="report-panel">' +
+      '<div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">' +
+      '<span class="badge ' + badgeClass + '">' + g.passCount + ' / ' +
+      g.results.length + ' lulus</span>' +
+      '<small class="text-muted">Gen ' + g.generation + ' · skor ' +
+      formatGAScore(g.trainingScore) + ' · target ' +
+      formatGAScore(g.maxFrames) + ' frame</small></div>' +
+      rows +
+      '<div class="report-eval-summary">Rata-rata ' +
+      formatGAScore(g.averageScore) + ' · min ' + formatGAScore(g.minScore) +
+      ' · maks ' + formatGAScore(g.maxScore) + '</div>' +
+    '</div>';
 }
 
-function renderStressResult() {
-  let resultEl = document.getElementById('stressResult');
-  let statusEl = document.getElementById('stressStatus');
-  if (!resultEl) {
-    return;
-  }
-  if (!stressTestResult) {
-    resultEl.innerHTML = '';
-    if (statusEl) {
-      statusEl.textContent = 'Belum diuji. Klik Test untuk menjalankan semua uji.';
-    }
-    return;
-  }
-  let s = stressTestResult;
-  let badgeClass = s.passCount === s.results.length ?
-    'badge-success' : (s.passCount > 0 ? 'badge-warning' : 'badge-danger');
+function buildStressHtml(s) {
   let rows = '';
   for (let i = 0; i < s.results.length; i++) {
     let r = s.results[i];
@@ -383,7 +435,7 @@ function renderStressResult() {
       '<span class="badge ' + (r.passed ? 'badge-success' : 'badge-secondary') + '">' +
       (r.passed ? 'LULUS' : 'BELUM') + '</span></div>';
   }
-  resultEl.innerHTML =
+  return '<h6 class="report-h">Uji Stress</h6>' +
     '<div class="stress-summary">' +
       '<div class="stress-tile"><span>Terbaik</span><strong>' +
         formatGAScore(s.best) + '</strong></div>' +
@@ -396,16 +448,48 @@ function renderStressResult() {
       '<div class="stress-tile"><span>Lulus</span><strong>' +
         s.passCount + '/' + s.results.length + '</strong></div>' +
     '</div>' +
-    '<details class="stress-details">' +
+    '<details class="stress-details" open>' +
       '<summary>Detail seed (' + s.results.length + ' · target ' +
         formatGAScore(s.maxFrames) + ' frame)</summary>' +
       '<div class="stress-seed-list">' + rows + '</div>' +
     '</details>';
+}
+
+function clearTestModalContent() {
+  let genEl = document.getElementById('testModalGen');
+  let stressEl = document.getElementById('testModalStress');
+  let statusEl = document.getElementById('testModalStatus');
+  if (genEl) {
+    genEl.innerHTML = '';
+  }
+  if (stressEl) {
+    stressEl.innerHTML = '';
+  }
   if (statusEl) {
-    statusEl.innerHTML = 'Terakhir: Gen ' + s.generation + ' · ' +
-      getDifficultyLabel(s.difficulty) + ' · <span class="badge ' + badgeClass +
-      '">' + s.passCount + ' / ' + s.results.length + ' lulus</span>' +
-      ' · ' + s.elapsedMs + ' ms';
+    statusEl.textContent = '';
+  }
+}
+
+function renderTestModal() {
+  let genEl = document.getElementById('testModalGen');
+  let stressEl = document.getElementById('testModalStress');
+  if (!genEl || !stressEl) {
+    return;
+  }
+  genEl.innerHTML = generalizationResult ?
+    buildGeneralizationHtml(generalizationResult) : '';
+  stressEl.innerHTML = stressTestResult ?
+    buildStressHtml(stressTestResult) : '';
+}
+
+function setTestProgress(text) {
+  let controlStatus = document.getElementById('testStatus');
+  let modalStatus = document.getElementById('testModalStatus');
+  if (controlStatus) {
+    controlStatus.textContent = text;
+  }
+  if (modalStatus) {
+    modalStatus.textContent = text;
   }
 }
 
@@ -425,11 +509,10 @@ function handleRunAllTests() {
     return;
   }
   let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
-  let statusEl = document.getElementById('testStatus');
   if (!bird) {
-    if (statusEl) {
-      statusEl.textContent = 'Belum ada burung untuk diuji.';
-    }
+    openTestModal();
+    clearTestModalContent();
+    setTestProgress('Belum ada burung untuk diuji.');
     return;
   }
   testRunning = true;
@@ -462,11 +545,14 @@ function handleRunAllTests() {
 
   generalizationResult = null;
   stressTestResult = null;
-  renderStressResult();
+  openTestModal();
+  clearTestModalContent();
+  renderTestModal();
   updateResearchReport();
   setTestButtonRunning(true);
+  setTestProgress('Menyiapkan test...');
 
-  function finishAll() {
+  function finalizeGeneralization() {
     let ng = genResults.length;
     generalizationResult = {
       generation: startGeneration,
@@ -479,6 +565,10 @@ function handleRunAllTests() {
       maxScore: genMax,
       automatic: false
     };
+  }
+
+  function finishAll() {
+    let ng = genResults.length;
     let sorted = stressScores.slice().sort((a, b) => a - b);
     let ns = stressResults.length;
     stressTestResult = {
@@ -501,13 +591,11 @@ function handleRunAllTests() {
     };
     testRunning = false;
     setTestButtonRunning(false);
-    renderStressResult();
+    renderTestModal();
     updateResearchReport();
-    if (statusEl) {
-      statusEl.innerHTML = 'Selesai: generalisasi ' + genPass + '/' + ng +
-        ' lulus · stress ' + stressPass + '/' + ns + ' lulus · ' +
-        (Date.now() - started) + ' ms';
-    }
+    setTestProgress('Selesai: generalisasi ' + genPass + '/' + ng +
+      ' lulus · stress ' + stressPass + '/' + ns + ' lulus · ' +
+      (Date.now() - started) + ' ms');
   }
 
   function step() {
@@ -516,15 +604,16 @@ function handleRunAllTests() {
     }
     if (phase === 'gen') {
       if (index >= genSeeds.length) {
+        finalizeGeneralization();
+        renderTestModal();
+        updateResearchReport();
         phase = 'stress';
         index = 0;
         step();
         return;
       }
-      if (statusEl) {
-        statusEl.textContent = 'Menguji generalisasi ' +
-          (index + 1) + '/' + genSeeds.length + '...';
-      }
+      setTestProgress('Menguji generalisasi ' +
+        (index + 1) + '/' + genSeeds.length + '...');
       window.setTimeout(() => {
         if (token !== testRunToken) {
           return;
@@ -552,10 +641,8 @@ function handleRunAllTests() {
       finishAll();
       return;
     }
-    if (statusEl) {
-      statusEl.textContent = 'Menguji stress ' +
-        (index + 1) + '/' + stressSeeds.length + '...';
-    }
+    setTestProgress('Menguji stress ' +
+      (index + 1) + '/' + stressSeeds.length + '...');
     window.setTimeout(() => {
       if (token !== testRunToken) {
         return;
@@ -594,9 +681,8 @@ function updateResearchReport() {
   let abstractEl = document.getElementById('reportAbstract');
   let findingsEl = document.getElementById('reportFindings');
   let setupEl = document.getElementById('reportSetup');
-  let evalEl = document.getElementById('reportEval');
   let badgeEl = document.getElementById('reportBadge');
-  if (!abstractEl || !findingsEl || !setupEl || !evalEl) {
+  if (!abstractEl || !findingsEl || !setupEl) {
     return;
   }
 
@@ -637,36 +723,6 @@ function updateResearchReport() {
       GAME_CONFIG.pipeSpeed + ' · spawn/' + GAME_CONFIG.pipeInterval) +
     reportKV('Generasi', generation + (live ? ' (berjalan)' : '')) +
     reportKV('Brain', savedText);
-
-  // Evaluation panel
-  if (!generalizationResult) {
-    evalEl.innerHTML = '<p class="text-muted mb-0">Belum diuji. ' +
-      'Klik <strong>Test</strong> untuk menjalankan semua uji.</p>';
-  } else {
-    let g = generalizationResult;
-    let badgeClass = g.passCount === g.results.length ?
-      'badge-success' : (g.passCount > 0 ? 'badge-warning' : 'badge-danger');
-    let rows = '';
-    for (let i = 0; i < g.results.length; i++) {
-      let r = g.results[i];
-      rows += '<div class="report-eval-row">' +
-        '<span>Seed ' + r.seed + '</span>' +
-        '<strong>' + formatGAScore(r.score) + ' frame</strong>' +
-        '<span class="badge ' + (r.passed ? 'badge-success' : 'badge-secondary') + '">' +
-        (r.passed ? 'LULUS' : 'BELUM') + '</span></div>';
-    }
-    evalEl.innerHTML =
-      '<div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">' +
-      '<span class="badge ' + badgeClass + '">' + g.passCount + ' / ' +
-      g.results.length + ' lulus</span>' +
-      '<small class="text-muted">Gen ' + g.generation + ' · skor ' +
-      formatGAScore(g.trainingScore) + ' · target ' +
-      formatGAScore(g.maxFrames) + ' frame</small></div>' +
-      rows +
-      '<div class="report-eval-summary">Rata-rata ' +
-      formatGAScore(g.averageScore) + ' · min ' + formatGAScore(g.minScore) +
-      ' · maks ' + formatGAScore(g.maxScore) + '</div>';
-  }
 
   // Findings
   let findings = [];

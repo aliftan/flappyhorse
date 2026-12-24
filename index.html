@@ -882,6 +882,65 @@
     .stress-pipes { color: var(--muted); }
     .stress-row .badge { font-size: .6rem; padding: .26rem .4rem; }
 
+    /* ---------- Test result modal ---------- */
+    .test-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(24, 35, 55, .45);
+    }
+
+    .test-modal[hidden] { display: none; }
+
+    .test-modal-card {
+      width: min(720px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(15, 30, 60, .32);
+      overflow: hidden;
+    }
+
+    .test-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #fbfdff;
+    }
+
+    .test-modal-head h5 { margin: 0; font-size: 1rem; }
+
+    .test-modal-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+    }
+
+    .test-modal-info {
+      font-size: .76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .test-modal-status {
+      margin-bottom: 14px;
+      font-size: .82rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+
+    .test-modal-section { margin-bottom: 14px; }
+    .test-modal-section:last-child { margin-bottom: 0; }
+
     .report-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
@@ -1005,14 +1064,14 @@
               <span class="step-num">2</span>
               <div>
                 <strong>Test</strong>
-                <p>Satu klik <b>Test</b> untuk uji generalisasi (5 seed) + stress (20 seed).</p>
+                <p>Satu klik <b>Test</b>: generalisasi (5 seed) + stress (20 seed) otomatis, hasil muncul di modal.</p>
               </div>
             </div>
             <div class="guide-step">
               <span class="step-num">3</span>
               <div>
                 <strong>Laporan</strong>
-                <p>Lihat hasil di <b>Laporan Riset</b>. Ekspor/pengaturan ada di <b>Pengaturan &amp; Ekspor</b>.</p>
+                <p>Ringkasan ada di <b>Laporan Riset</b>. Ekspor/pengaturan di <b>Pengaturan &amp; Ekspor</b>.</p>
               </div>
             </div>
           </div>
@@ -1124,7 +1183,7 @@
 
           <p class="helper-note">
             Skor = frame bertahan (populasi 100). Generasi selesai saat semua burung jatuh.
-            Garis putus-putus = generasi berjalan. Mode Uji tidak dicatat.
+            Garis putus-putus = generasi berjalan.
           </p>
         </div>
       </section>
@@ -1197,15 +1256,6 @@
             </div>
           </details>
 
-          <div class="stress-bar">
-            <div>
-              <div class="section-label" style="margin-bottom: 2px">Uji Stress</div>
-              <div id="stressInfo" class="stress-info"></div>
-            </div>
-          </div>
-          <div id="stressStatus" class="stress-status"></div>
-          <div id="stressResult"></div>
-
           <div class="report-grid">
             <div>
               <h6 class="report-h">Abstrak</h6>
@@ -1214,9 +1264,7 @@
               <ul id="reportFindings" class="report-list"></ul>
             </div>
             <div>
-              <h6 class="report-h">Uji Generalisasi (seed baru)</h6>
-              <div id="reportEval" class="report-panel"></div>
-              <h6 class="report-h mt-3">Setup</h6>
+              <h6 class="report-h">Setup</h6>
               <div id="reportSetup" class="report-panel"></div>
             </div>
           </div>
@@ -1225,6 +1273,24 @@
       </div>
     </div>
   </main>
+
+  <div id="testModal" class="test-modal" hidden role="dialog" aria-modal="true" aria-labelledby="testModalTitle">
+    <div class="test-modal-card">
+      <div class="test-modal-head">
+        <div>
+          <span class="card-kicker">Hasil Uji</span>
+          <h5 id="testModalTitle">Hasil Test</h5>
+        </div>
+        <button type="button" id="closeTestModal" class="btn btn-sm btn-outline-secondary">Tutup</button>
+      </div>
+      <div class="test-modal-body">
+        <div id="testModalInfo" class="test-modal-info"></div>
+        <div id="testModalStatus" class="test-modal-status"></div>
+        <div id="testModalGen" class="test-modal-section"></div>
+        <div id="testModalStress" class="test-modal-section"></div>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

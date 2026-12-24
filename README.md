@@ -44,9 +44,10 @@ from `file://`.
 ## Usage
 
 1. Training starts automatically; adjust **Kecepatan** or click **Jeda**.
-2. Click **Test** to run all evaluations automatically: 5-seed generalization,
-   then 20-seed stress test, with live progress.
-3. Results appear in **Laporan Riset**. Open **Pengaturan & Ekspor** for seed,
+2. Click **Test** to open a result modal and run all evaluations automatically:
+   5-seed generalization, then 20-seed stress test, with live progress and
+   results shown directly inside the modal.
+3. Summary stays in **Laporan Riset**. Open **Pengaturan & Ekspor** for seed,
    difficulty, restart, loading the saved brain, CSV export, and Markdown report.
 
 ## How it works
