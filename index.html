@@ -624,7 +624,21 @@
       font-size: .78rem;
       font-variant-numeric: tabular-nums;
     }
-    .exp-field input:focus { outline: none; border-color: #9dbcf5; box-shadow: 0 0 0 3px rgba(47, 111, 237, .15); }
+    .exp-field input,
+    .exp-field select {
+      width: 112px;
+      height: 30px;
+      padding: 3px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: .78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .exp-field select { width: auto; min-width: 96px; cursor: pointer; }
+    .exp-field input:focus,
+    .exp-field select:focus { outline: none; border-color: #9dbcf5; box-shadow: 0 0 0 3px rgba(47, 111, 237, .15); }
     .exp-active { font-size: .78rem; color: var(--muted); }
     .exp-sep { display: inline-block; width: 1px; height: 22px; margin: 0 2px; background: var(--border); }
 
@@ -634,6 +648,99 @@
       font-size: .76rem;
       color: var(--muted);
     }
+
+    .stress-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      border: 1px solid #cfe4f5;
+      border-radius: var(--radius-md);
+      background: #f4faff;
+    }
+
+    .stress-info { font-size: .76rem; color: var(--muted); }
+    .stress-status { margin-bottom: 8px; font-size: .76rem; color: var(--muted); }
+    .stress-status .badge { font-size: .64rem; padding: .28rem .44rem; }
+
+    .stress-summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .stress-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .stress-tile {
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stress-tile span {
+      display: block;
+      font-size: .62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+
+    .stress-tile strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stress-details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      padding: 6px 10px;
+    }
+
+    .stress-details summary {
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      padding: 2px 0;
+    }
+
+    .stress-seed-list {
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stress-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: .74rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-soft);
+    }
+
+    .stress-row:last-child { border-bottom: none; }
+    .stress-row strong { color: var(--text); font-weight: 600; }
+    .stress-pipes { color: var(--muted); }
+    .stress-row .badge { font-size: .6rem; padding: .26rem .4rem; }
 
     .report-grid {
       display: grid;
@@ -884,6 +991,15 @@
               <label for="seedInput">Seed</label>
               <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
             </div>
+            <div class="exp-field">
+              <label for="difficultySelect">Difficulty</label>
+              <select id="difficultySelect" class="form-control form-control-sm">
+                <option value="normal">Normal</option>
+                <option value="hard" selected>Hard</option>
+                <option value="extreme">Extreme</option>
+                <option value="extremePlus">Extreme+</option>
+              </select>
+            </div>
             <button type="button" id="applySeed" class="btn btn-sm btn-primary">Apply Seed &amp; Restart</button>
             <span class="exp-active">Active seed: <span id="activeSeed" class="badge badge-primary">12345</span></span>
             <span class="exp-sep" aria-hidden="true"></span>
@@ -892,6 +1008,16 @@
             <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info">Evaluate Best</button>
           </div>
           <small id="brainSavedInfo" class="text-muted d-block mb-3">Belum ada brain tersimpan</small>
+
+          <div class="stress-bar">
+            <div>
+              <div class="section-label" style="margin-bottom: 2px">Stress Test</div>
+              <div id="stressInfo" class="stress-info"></div>
+            </div>
+            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info">Run Stress Test</button>
+          </div>
+          <div id="stressStatus" class="stress-status"></div>
+          <div id="stressResult"></div>
 
           <div class="report-grid">
             <div>

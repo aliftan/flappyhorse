@@ -49,8 +49,16 @@ works offline and from `file://`.
   and seeded matrix initialization), configurable via the UI.
 - **Generalization testing**: the best brain is simulated headlessly on unseen
   pipe seeds, with pass/fail against a frame target.
+- **Stress test**: runs the best brain on 20 unseen seeds for 20,000 frames
+  each, reporting best, median, p10, worst, pass count, and per-seed scores.
+- **Difficulty presets**: Normal, Hard (default), Extreme, and Extreme+ presets
+  control pipe gap, pipe speed, and spawn interval; applying a seed/difficulty
+  restarts the experiment deterministically.
+- **Accurate metrics**: score = frames survived, pipes passed are tracked per
+  bird by pipe id, and the verified all-time record is only updated when a
+  generation completes (testing runs are never recorded).
 - **Brain persistence**: best brain is auto-saved to `localStorage` on a new
-  record, with manual Save Brain / Load Brain buttons.
+  record, with manual Save Brain / Load Brain buttons (difficulty is saved too).
 - **Research report**: auto-generated abstract, findings, setup, evaluation
   table, Markdown export, and CSV export of full generation history.
 
@@ -88,9 +96,11 @@ Implemented in `ga.js`:
 
 ### Run Best (testing mode)
 
-"Run Best" lets the current best bird play alone. Testing is not recorded in
-the chart or research stats. Switching into testing discards the unfinished
-live generation point and advances the training generation when you return.
+"Run Best" lets the current best bird play alone on a copy of its brain.
+Testing is not recorded in the chart, record, or research stats. Training is
+paused with its exact population, pipes, and frame counter preserved, then
+resumed when you click "Continue Training" — no partial generation is bred or
+skipped.
 
 ### Research report and generalization
 
@@ -114,6 +124,8 @@ All experiment parameters live in `config.js` as `GAME_CONFIG`:
 | `elitism` | `0.1` | Fraction of top birds copied unchanged |
 | `mutationRate` | `0.05`–`0.35` (start `0.1`) | Adaptive per-weight mutation probability |
 | `mutationStrength` | `0.25`–`0.9` (start `0.5`) | Adaptive Gaussian mutation scale |
+| `difficulty` | `hard` | Active preset name |
+| `difficultyPresets` | Normal / Hard / Extreme / Extreme+ | Gap/speed/interval presets (`120/5.5/80`, `95/6.5/70`, `82/8/58`, `78/8.5/55`) |
 | `pipeGap` | `95` | Vertical gap between pipes (px) |
 | `pipeWidth` | `80` | Pipe width (px) |
 | `pipeSpeed` | `6.5` | Pipe scroll speed (px/frame) |
@@ -121,6 +133,8 @@ All experiment parameters live in `config.js` as `GAME_CONFIG`:
 | `gravity` / `lift` | `0.9` / `-12` | Bird physics |
 | `evaluationSeeds` | `[9001, 9002, 9003, 9004, 9005]` | Unseen seeds for generalization test |
 | `evaluationMaxFrames` | `8000` | Survival target per evaluation seed |
+| `stressTestSeeds` | `10001`–`10020` | 20 unseen seeds for stress test |
+| `stressTestMaxFrames` | `20000` | Long-horizon survival target per stress seed |
 | `brainStorageKey` | `flappyhorse_best_brain_v1` | `localStorage` key for saved brains |
 
 The Mermaid architecture diagram and research report read from this same config,
@@ -128,15 +142,18 @@ so changing `config.js` updates descriptions and parameter counts automatically.
 
 ## UI overview
 
-- **Simulation card**: mode title, speed slider, FPS badge, live high score,
-  pipes passed, all-time high score, current adaptive mutation values,
-  **Run Best**, **Stop Game**.
+- **Simulation toolbar**: mode title, speed slider, FPS badge, live high score,
+  pipes passed, all-time high score (verified record or current live best),
+  adaptive mutation chips, **Run Best / Continue Training**, **Stop Game /
+  Restart**.
 - **Genetic Algorithm Curve**: summary stats (generation, best, mean, median,
-  all-time best), score chart, diversity chart, **Export CSV**, **Reset Chart**.
+  all-time best), score chart with pipes info in tooltip, diversity chart,
+  **Export CSV**, **Reset Chart**.
 - **Neural Network Architecture**: Mermaid diagram generated from config.
-- **Research Report**: seed input + **Apply Seed & Restart**, **Save Brain**,
-  **Load Brain**, **Evaluate Best**, abstract, findings, setup, and evaluation
-  table, plus **Download Report (.md)**.
+- **Research Report**: seed input, difficulty preset, **Apply Seed & Restart**,
+  **Save Brain**, **Load Brain**, **Evaluate Best**, **Run Stress Test** (with
+  summary tiles and per-seed details), abstract, findings, setup, evaluation
+  table, and **Download Report (.md)** including stress test results.
 
 ## Cara membaca angka di dashboard
 

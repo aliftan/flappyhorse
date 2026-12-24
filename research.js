@@ -3,6 +3,7 @@
 
 let activeSeed = 12345;
 let generalizationResult = null;
+let stressTestResult = null;
 
 function initResearchUI() {
   let applyButton = document.getElementById('applySeed');
@@ -25,9 +26,47 @@ function initResearchUI() {
   if (reportButton) {
     reportButton.addEventListener('click', exportResearchReportMarkdown);
   }
+  let stressButton = document.getElementById('runStressTest');
+  if (stressButton) {
+    stressButton.addEventListener('click', handleRunStressTest);
+  }
+  syncDifficultySelect(GAME_CONFIG.difficulty);
   updateSavedBrainInfo();
   updateMutationDisplay();
+  updateStressInfo();
+  renderStressResult();
   updateResearchReport();
+}
+
+// ---------- Difficulty presets ----------
+
+function getDifficultyLabel(name) {
+  let preset = GAME_CONFIG.difficultyPresets[name];
+  return preset ? preset.label : String(name || '-');
+}
+
+function syncDifficultySelect(name) {
+  let select = document.getElementById('difficultySelect');
+  if (select && GAME_CONFIG.difficultyPresets[name]) {
+    select.value = name;
+  }
+}
+
+function readDifficultyInput() {
+  let select = document.getElementById('difficultySelect');
+  let value = select ? select.value : GAME_CONFIG.difficulty;
+  return GAME_CONFIG.difficultyPresets[value] ? value : 'hard';
+}
+
+function applyDifficultyPreset(name) {
+  let key = GAME_CONFIG.difficultyPresets[name] ? name : 'hard';
+  let preset = GAME_CONFIG.difficultyPresets[key];
+  GAME_CONFIG.difficulty = key;
+  GAME_CONFIG.pipeGap = preset.pipeGap;
+  GAME_CONFIG.pipeSpeed = preset.pipeSpeed;
+  GAME_CONFIG.pipeInterval = preset.pipeInterval;
+  syncDifficultySelect(key);
+  return key;
 }
 
 function readSeedInput() {
@@ -56,11 +95,13 @@ function applySeedToRNG(seed) {
 
 function handleApplySeed() {
   let seed = readSeedInput();
-  restartExperiment(seed, null, 0);
+  let difficulty = readDifficultyInput();
+  restartExperiment(seed, null, 0, difficulty);
 }
 
 // Reset everything and start a fresh run (optionally from a loaded brain)
-function restartExperiment(seed, brain, initialHighScore) {
+function restartExperiment(seed, brain, initialHighScore, difficultyName) {
+  applyDifficultyPreset(difficultyName || GAME_CONFIG.difficulty);
   if (runStop) {
     runStop = false;
     loop();
@@ -69,6 +110,8 @@ function restartExperiment(seed, brain, initialHighScore) {
     }
   }
   runBest = false;
+  runBestBird = null;
+  trainingSnapshot = null;
   if (runBestButton) {
     runBestButton.html('Run Best');
   }
@@ -80,15 +123,16 @@ function restartExperiment(seed, brain, initialHighScore) {
   generation = 1;
   generationFrames = 0;
   highScore = initialHighScore || 0;
-  numberMutation = 0;
   bestBird = null;
   pipes = [];
   counter = 0;
+  nextPipeId = 1;
   liveChartTick = 0;
   stagnationCount = 0;
   mutationRate = GAME_CONFIG.mutationRate.initial;
   mutationStrength = GAME_CONFIG.mutationStrength.initial;
   generalizationResult = null;
+  stressTestResult = null;
   resetGAHistory();
   initClouds();
 
@@ -105,6 +149,8 @@ function restartExperiment(seed, brain, initialHighScore) {
   }
   resetGame();
   updateMutationDisplay();
+  updateStressInfo();
+  renderStressResult();
   updateGAStatus('Training - Generation ' + generation, 'training');
   updateSavedBrainInfo();
   updateResearchReport();
@@ -147,6 +193,7 @@ function writeBrainToStorage(bird, score, gen) {
     let payload = {
       version: 1,
       seed: activeSeed,
+      difficulty: GAME_CONFIG.difficulty,
       generation: gen,
       score: score,
       mutationRate: mutationRate,
@@ -173,7 +220,8 @@ function updateSavedBrainInfo() {
     return;
   }
   info.textContent = 'Tersimpan: Gen ' + saved.generation +
-    ' · skor ' + formatGAScore(saved.score) + ' · seed ' + saved.seed;
+    ' · skor ' + formatGAScore(saved.score) + ' · seed ' + saved.seed +
+    ' · ' + getDifficultyLabel(saved.difficulty || 'hard');
 }
 
 function handleSaveBrain() {
@@ -205,10 +253,13 @@ function handleLoadBrain() {
   try {
     let brain = NeuralNetwork.deserialize(saved.brain);
     let seed = typeof saved.seed === 'number' ? saved.seed : readSeedInput();
-    restartExperiment(seed, brain, saved.score || 0);
+    let difficulty = GAME_CONFIG.difficultyPresets[saved.difficulty] ?
+      saved.difficulty : GAME_CONFIG.difficulty;
+    restartExperiment(seed, brain, saved.score || 0, difficulty);
     if (info) {
       info.textContent = 'Dimuat: Gen ' + saved.generation +
-        ' · skor ' + formatGAScore(saved.score) + ' · seed ' + seed;
+        ' · skor ' + formatGAScore(saved.score) + ' · seed ' + seed +
+        ' · ' + getDifficultyLabel(difficulty);
     }
   } catch (error) {
     if (info) {
@@ -240,11 +291,12 @@ function simPipeHits(pipe, bird) {
 }
 
 // Fast headless simulation with local RNG; does not touch training state or RNG
-function simulateBrainScore(brain, seed, maxFrames) {
+function simulateBrainEpisode(brain, seed, maxFrames) {
   let rng = createSeededRng(seed);
   let bird = new Bird(brain, false);
   let simPipes = [];
   let simCounter = 0;
+  let simPipeId = 1;
   let spacing = GAME_CONFIG.pipeGap;
   for (let frame = 0; frame < maxFrames; frame++) {
     for (let i = simPipes.length - 1; i >= 0; i--) {
@@ -255,6 +307,7 @@ function simulateBrainScore(brain, seed, maxFrames) {
     }
     bird.think(simPipes);
     bird.update();
+    bird.trackPassedPipes(simPipes);
     let hit = false;
     for (let j = 0; j < simPipes.length; j++) {
       if (simPipeHits(simPipes[j], bird)) {
@@ -263,11 +316,12 @@ function simulateBrainScore(brain, seed, maxFrames) {
       }
     }
     if (hit || bird.bottomTop()) {
-      return bird.score;
+      return { score: bird.score, pipes: bird.pipesPassed };
     }
     if (simCounter % GAME_CONFIG.pipeInterval === 0) {
       let centery = spacing + rng() * (GAME_CONFIG.height - 2 * spacing);
       simPipes.push({
+        id: simPipeId++,
         x: GAME_CONFIG.width,
         top: centery - spacing / 2,
         bottom: GAME_CONFIG.height - (centery + spacing / 2),
@@ -277,7 +331,152 @@ function simulateBrainScore(brain, seed, maxFrames) {
     }
     simCounter += 1;
   }
-  return bird.score;
+  return { score: bird.score, pipes: bird.pipesPassed };
+}
+
+function simulateBrainScore(brain, seed, maxFrames) {
+  return simulateBrainEpisode(brain, seed, maxFrames).score;
+}
+
+// ---------- Stress test (multi-seed, long-horizon headless evaluation) ----------
+
+function percentileFromSorted(sorted, p) {
+  if (!sorted || sorted.length === 0) {
+    return 0;
+  }
+  let index = Math.floor((sorted.length - 1) * p);
+  return sorted[Math.max(0, Math.min(sorted.length - 1, index))];
+}
+
+function updateStressInfo() {
+  let info = document.getElementById('stressInfo');
+  if (!info) {
+    return;
+  }
+  let targetPipes = Math.floor(GAME_CONFIG.stressTestMaxFrames /
+    GAME_CONFIG.pipeInterval);
+  info.textContent = GAME_CONFIG.stressTestSeeds.length + ' unseen seed × ' +
+    formatGAScore(GAME_CONFIG.stressTestMaxFrames) + ' frame (~' + targetPipes +
+    ' pipa) · ' + getDifficultyLabel(GAME_CONFIG.difficulty);
+}
+
+function renderStressResult() {
+  let resultEl = document.getElementById('stressResult');
+  let statusEl = document.getElementById('stressStatus');
+  if (!resultEl) {
+    return;
+  }
+  if (!stressTestResult) {
+    resultEl.innerHTML = '';
+    if (statusEl) {
+      statusEl.textContent = 'Belum dijalankan. Uji brain terbaik di ' +
+        GAME_CONFIG.stressTestSeeds.length + ' jalur pipa unseen.';
+    }
+    return;
+  }
+  let s = stressTestResult;
+  let badgeClass = s.passCount === s.results.length ?
+    'badge-success' : (s.passCount > 0 ? 'badge-warning' : 'badge-danger');
+  let rows = '';
+  for (let i = 0; i < s.results.length; i++) {
+    let r = s.results[i];
+    rows += '<div class="stress-row">' +
+      '<span>Seed ' + r.seed + '</span>' +
+      '<strong>' + formatGAScore(r.score) + ' frame</strong>' +
+      '<span class="stress-pipes">' + r.pipes + ' pipa</span>' +
+      '<span class="badge ' + (r.passed ? 'badge-success' : 'badge-secondary') + '">' +
+      (r.passed ? 'LULUS' : 'BELUM') + '</span></div>';
+  }
+  resultEl.innerHTML =
+    '<div class="stress-summary">' +
+      '<div class="stress-tile"><span>Best</span><strong>' +
+        formatGAScore(s.best) + '</strong></div>' +
+      '<div class="stress-tile"><span>Median</span><strong>' +
+        formatGAScore(s.median) + '</strong></div>' +
+      '<div class="stress-tile"><span>P10</span><strong>' +
+        formatGAScore(s.p10) + '</strong></div>' +
+      '<div class="stress-tile"><span>Worst</span><strong>' +
+        formatGAScore(s.worst) + '</strong></div>' +
+      '<div class="stress-tile"><span>Lulus</span><strong>' +
+        s.passCount + '/' + s.results.length + '</strong></div>' +
+    '</div>' +
+    '<details class="stress-details">' +
+      '<summary>Detail per seed (' + s.results.length + ' seed · target ' +
+        formatGAScore(s.maxFrames) + ' frame)</summary>' +
+      '<div class="stress-seed-list">' + rows + '</div>' +
+    '</details>';
+  if (statusEl) {
+    statusEl.innerHTML = 'Terakhir: Gen ' + s.generation + ' · ' +
+      getDifficultyLabel(s.difficulty) + ' · <span class="badge ' + badgeClass +
+      '">' + s.passCount + ' / ' + s.results.length + ' lulus</span>' +
+      ' · ' + s.elapsedMs + ' ms';
+  }
+}
+
+function handleRunStressTest() {
+  let statusEl = document.getElementById('stressStatus');
+  if (statusEl) {
+    statusEl.textContent = 'Menjalankan stress test...';
+  }
+  window.setTimeout(runStressTest, 10);
+}
+
+function runStressTest() {
+  let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
+  let statusEl = document.getElementById('stressStatus');
+  if (!bird) {
+    if (statusEl) {
+      statusEl.textContent = 'Belum ada burung untuk diuji.';
+    }
+    return null;
+  }
+  let seeds = GAME_CONFIG.stressTestSeeds.slice();
+  let maxFrames = GAME_CONFIG.stressTestMaxFrames;
+  let started = Date.now();
+  let results = [];
+  let scores = [];
+  let totalScore = 0;
+  let totalPipes = 0;
+  let passCount = 0;
+  for (let i = 0; i < seeds.length; i++) {
+    let episode = simulateBrainEpisode(bird.brain, seeds[i], maxFrames);
+    let passed = episode.score >= maxFrames;
+    results.push({
+      seed: seeds[i],
+      score: episode.score,
+      pipes: episode.pipes,
+      passed: passed
+    });
+    scores.push(episode.score);
+    totalScore += episode.score;
+    totalPipes += episode.pipes;
+    if (passed) {
+      passCount += 1;
+    }
+  }
+  let sorted = scores.slice().sort((a, b) => a - b);
+  let n = results.length;
+  stressTestResult = {
+    generation: generation,
+    difficulty: GAME_CONFIG.difficulty,
+    trainingSeed: activeSeed,
+    maxFrames: maxFrames,
+    targetPipes: Math.floor(maxFrames / GAME_CONFIG.pipeInterval),
+    results: results,
+    passCount: passCount,
+    passRate: n > 0 ? passCount / n : 0,
+    best: n > 0 ? sorted[n - 1] : 0,
+    median: percentileFromSorted(sorted, 0.5),
+    p10: percentileFromSorted(sorted, 0.1),
+    worst: n > 0 ? sorted[0] : 0,
+    averageScore: n > 0 ? totalScore / n : 0,
+    averagePipes: n > 0 ? totalPipes / n : 0,
+    elapsedMs: Date.now() - started,
+    timestamp: new Date().toISOString()
+  };
+  renderStressResult();
+  updateResearchReport();
+  return stressTestResult;
 }
 
 function runGeneralizationTest(brain, stats, isAuto) {
@@ -384,7 +583,8 @@ function updateResearchReport() {
     reportKV('Mutation rate', (mutationRate * 100).toFixed(1) + '%') +
     reportKV('Mutation strength', 'σ ' + mutationStrength.toFixed(2)) +
     reportKV('Stagnasi', stagnationCount + ' gen') +
-    reportKV('Difficulty', 'gap ' + GAME_CONFIG.pipeGap + 'px · speed ' +
+    reportKV('Difficulty', getDifficultyLabel(GAME_CONFIG.difficulty) +
+      ' · gap ' + GAME_CONFIG.pipeGap + 'px · speed ' +
       GAME_CONFIG.pipeSpeed + ' · spawn/' + GAME_CONFIG.pipeInterval +
       'f · grav ' + GAME_CONFIG.gravity) +
     reportKV('Generasi aktif', generation + (live ? ' (live)' : '')) +
@@ -427,10 +627,11 @@ function updateResearchReport() {
     '</strong>; generasi aktif: <strong>' + generation + '</strong>' +
     (live ? ' (live)' : '') + '.');
   if (bestEntry) {
-    let approxPipes = Math.floor(bestEntry.best / GAME_CONFIG.pipeInterval);
+    let approxPipes = typeof bestEntry.bestPipes === 'number' ?
+      bestEntry.bestPipes : Math.floor(bestEntry.best / GAME_CONFIG.pipeInterval);
     findings.push('Rekor skor: <strong>' + formatGAScore(bestEntry.best) +
       '</strong> frame pada generasi <strong>' + bestEntry.generation +
-      '</strong> (±' + approxPipes + ' pipa).');
+      '</strong> (' + approxPipes + ' pipa).');
   } else {
     findings.push('Belum ada generasi selesai; rekor akan tercatat setelah ' +
       'generasi pertama berakhir.');
@@ -473,6 +674,15 @@ function updateResearchReport() {
   } else {
     findings.push('Uji generalisasi unseen seed: belum dijalankan.');
   }
+  if (stressTestResult) {
+    let st = stressTestResult;
+    findings.push('Stress test unseen seed: <strong>' + st.passCount + '/' +
+      st.results.length + '</strong> lulus · best ' + formatGAScore(st.best) +
+      ' · median ' + formatGAScore(st.median) + ' · p10 ' +
+      formatGAScore(st.p10) + ' · worst ' + formatGAScore(st.worst) + '.');
+  } else {
+    findings.push('Stress test unseen seed: belum dijalankan.');
+  }
   if (saved) {
     findings.push('Brain tersimpan: generasi ' + saved.generation +
       ' dengan skor ' + formatGAScore(saved.score) + ' (seed ' + saved.seed + ').');
@@ -506,6 +716,12 @@ function updateResearchReport() {
         formatGAScore(generalizationResult.averageScore) + ' frame.';
     } else {
       abstractText += ' Uji generalisasi unseen seed belum dijalankan.';
+    }
+    if (stressTestResult) {
+      abstractText += ' Stress test ' + stressTestResult.results.length +
+        ' unseen seed: ' + stressTestResult.passCount + ' lulus, median ' +
+        formatGAScore(stressTestResult.median) + ' frame, worst ' +
+        formatGAScore(stressTestResult.worst) + ' frame.';
     }
   }
   abstractEl.textContent = abstractText;
@@ -545,6 +761,7 @@ function exportResearchReportMarkdown() {
   lines.push('| Population | ' + GAME_CONFIG.populationSize + ' |');
   lines.push('| Neural network | ' + GAME_CONFIG.inputNodes + '-' +
     GAME_CONFIG.hiddenNodes + '-' + GAME_CONFIG.outputNodes + ' |');
+  lines.push('| Difficulty | ' + getDifficultyLabel(GAME_CONFIG.difficulty) + ' |');
   lines.push('| Elitism | ' + Math.round(GAME_CONFIG.elitism * 100) + '% |');
   lines.push('| Mutation rate (current) | ' +
     (mutationRate * 100).toFixed(1) + '% (adaptive) |');
@@ -576,6 +793,32 @@ function exportResearchReportMarkdown() {
       ' · max ' + formatGAScore(g.maxScore));
   } else {
     lines.push('Not evaluated yet.');
+  }
+  lines.push('');
+  lines.push('## Stress test (unseen pipe seeds)');
+  lines.push('');
+  if (stressTestResult) {
+    let st = stressTestResult;
+    lines.push('Evaluated generation ' + st.generation + ' on ' +
+      getDifficultyLabel(st.difficulty) + ', target ' + st.maxFrames +
+      ' frames (~' + st.targetPipes + ' pipes).');
+    lines.push('');
+    lines.push('| Seed | Score | Pipes | Passed |');
+    lines.push('|---|---|---|---|');
+    for (let i = 0; i < st.results.length; i++) {
+      let r = st.results[i];
+      lines.push('| ' + r.seed + ' | ' + r.score + ' | ' + r.pipes + ' | ' +
+        (r.passed ? 'YES' : 'NO') + ' |');
+    }
+    lines.push('');
+    lines.push('Passed: ' + st.passCount + '/' + st.results.length +
+      ' · best ' + formatGAScore(st.best) +
+      ' · median ' + formatGAScore(st.median) +
+      ' · p10 ' + formatGAScore(st.p10) +
+      ' · worst ' + formatGAScore(st.worst) +
+      ' · average ' + formatGAScore(st.averageScore));
+  } else {
+    lines.push('Not run yet.');
   }
   lines.push('');
   lines.push('## Generation history');

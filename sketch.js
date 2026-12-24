@@ -30,16 +30,17 @@ let fpsSpan;
 let fpsTick = 0;
 let highScoreSpan;
 let allTimeHighScoreSpan;
-let numberMutationSpan;
+let pipesPassedSpan;
 let modeTitleSpan
 
-// All time high score
+// Verified all-time high score (only updated when a generation completes)
 let highScore = 0;
-let numberMutation = 0;
 
 // Training or just showing the current best
 let bestBird = null;
 let runBest = false;
+let runBestBird = null;
+let trainingSnapshot = null;
 let runBestButton;
 let runStop = false;
 let runStopButton;
@@ -66,7 +67,7 @@ function setup() {
   fpsSpan = select('#fps');
   highScoreSpan = select('#hs');
   allTimeHighScoreSpan = select('#ahs');
-  numberMutationSpan = select('#nm');
+  pipesPassedSpan = select('#nm');
   modeTitleSpan = select('#mode');
   runBestButton = select('#best');  
   runBestButton.mousePressed(toggleState1);
@@ -107,30 +108,41 @@ function initClouds() {
   }
 }
 
-// Toggle the state of the simulation
+// Toggle the state of the simulation.
+// Testing pauses training and resumes the exact same generation afterwards,
+// so an unfinished generation is never bred or counted as complete.
 function toggleState1() {
-  runBest = !runBest;
-
-  // Show the best bird
-  if (runBest) {
-    if (!bestBird && activeBirds.length > 0) {
-      bestBird = activeBirds[0];
+  if (!runBest) {
+    let sourceBird = bestBird || (activeBirds.length > 0 ? activeBirds[0] : null);
+    if (!sourceBird) {
+      return;
     }
-    // Do not record a partial generation when training is interrupted
-    if (generationFrames > 0) {
-      nextGeneration();
-      generation += 1;
-      generationFrames = 0;
-    }
-    discardGALivePoint();
+    trainingSnapshot = {
+      activeBirds: activeBirds,
+      allBirds: allBirds,
+      pipes: pipes,
+      counter: counter,
+      generationFrames: generationFrames
+    };
+    runBest = true;
+    runBestBird = new Bird(sourceBird.brain, false);
     resetGame();
     runBestButton.html('Continue Training');
     modeTitleSpan.html('Testing!');
     updateGAStatus('Testing best bird (not recorded)', 'testing');
-
-    // Go train some more
   } else {
-    resetGame();
+    runBest = false;
+    runBestBird = null;
+    if (trainingSnapshot) {
+      activeBirds = trainingSnapshot.activeBirds;
+      allBirds = trainingSnapshot.allBirds;
+      pipes = trainingSnapshot.pipes;
+      counter = trainingSnapshot.counter;
+      generationFrames = trainingSnapshot.generationFrames;
+      trainingSnapshot = null;
+    } else {
+      resetGame();
+    }
     runBestButton.html('Run Best');
     modeTitleSpan.html('Training!');
     updateGAStatus('Training - Generation ' + generation, 'training');
@@ -177,25 +189,28 @@ function draw() {
       pipes[i].update();
       if (pipes[i].offscreen()) {
         pipes.splice(i, 1);
-        numberMutation += 1;
       }
     }
 
     // Are we just running the best bird
     if (runBest) {
-      bestBird.think(pipes);
-      bestBird.update();
-      let bestHit = false;
-      for (let j = 0; j < pipes.length; j++) {
-        // Start over, bird hit pipe
-        if (pipes[j].hits(bestBird)) {
-          bestHit = true;
-          break;
-        }        
-      }
+      if (runBestBird) {
+        runBestBird.think(pipes);
+        runBestBird.update();
+        runBestBird.trackPassedPipes(pipes);
+        let bestHit = false;
+        for (let j = 0; j < pipes.length; j++) {
+          // Start over, bird hit pipe
+          if (pipes[j].hits(runBestBird)) {
+            bestHit = true;
+            break;
+          }
+        }
 
-      if (bestHit || bestBird.bottomTop()) {
-        resetGame();
+        if (bestHit || runBestBird.bottomTop()) {
+          resetGame();
+          runBestBird.resetRun();
+        }
       }
       // Or are we running all the active birds
     } else {
@@ -204,6 +219,7 @@ function draw() {
         // Bird uses its brain!
         bird.think(pipes);
         bird.update();
+        bird.trackPassedPipes(pipes);
 
         // Check all the pipes
         let hitPipe = false;
@@ -237,45 +253,29 @@ function draw() {
     }
   }
 
-  // What is highest score of the current population
+  // Current run's best score and pipes passed (live, not yet a verified record)
   let tempHighScore = 0;
+  let tempPipesPassed = 0;
 
-
-  // If we're training
   if (!runBest) {
-
-    // Which is the best bird?
-    let tempBestBird = null;
     for (let i = 0; i < activeBirds.length; i++) {
       let s = activeBirds[i].score;
       if (s > tempHighScore) {
         tempHighScore = s;
-        tempBestBird = activeBirds[i];
-
+        tempPipesPassed = activeBirds[i].pipesPassed;
       }
     }
-
-    // Is it the all time high scorer?
-    if (tempHighScore > highScore) {
-      highScore = tempHighScore;
-      bestBird = tempBestBird;
-    }
-
-  } 
-  
-  else {
-    // Just one bird, the best one so far
-    tempHighScore = bestBird.score;
-    if (tempHighScore > highScore) {
-      highScore = tempHighScore;
-
-    }
+  } else if (runBestBird) {
+    tempHighScore = runBestBird.score;
+    tempPipesPassed = runBestBird.pipesPassed;
   }
 
   // Update DOM Elements
   highScoreSpan.html(tempHighScore);
-  allTimeHighScoreSpan.html(highScore);
-  numberMutationSpan.html(numberMutation);
+  allTimeHighScoreSpan.html(Math.max(highScore, tempHighScore));
+  if (pipesPassedSpan) {
+    pipesPassedSpan.html(tempPipesPassed);
+  }
 
   // Live research point for the generation currently in progress
   if (!runBest) {
@@ -297,7 +297,9 @@ function draw() {
   }
 
   if (runBest) {
-    bestBird.show(true);
+    if (runBestBird) {
+      runBestBird.show(true);
+    }
   } 
   else {
     for (let i = 0; i < activeBirds.length; i++) {

@@ -47,8 +47,32 @@ class Bird {
 
     // Score is how many frames it's been alive
     this.score = 0;
+    // Pipes actually cleared by this bird (tracked by pipe id)
+    this.pipesPassed = 0;
+    this.lastPassedPipeId = 0;
     // Fitness is normalized version of score
     this.fitness = 0;
+  }
+
+  // Reset run-specific state without touching the brain
+  resetRun() {
+    this.y = height / 2;
+    this.velocity = 0;
+    this.flapTimer = 0;
+    this.score = 0;
+    this.pipesPassed = 0;
+    this.lastPassedPipeId = 0;
+  }
+
+  // Count pipes whose right edge has moved past the bird
+  trackPassedPipes(pipes) {
+    for (let i = 0; i < pipes.length; i++) {
+      let pipe = pipes[i];
+      if (pipe.id > this.lastPassedPipeId && pipe.x + pipe.w < this.x) {
+        this.lastPassedPipeId = pipe.id;
+        this.pipesPassed += 1;
+      }
+    }
   }
 
   // Create a copy of this bird (optionally without mutating its brain)

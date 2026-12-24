@@ -21,8 +21,13 @@ function roundedPipePath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+let nextPipeId = 1;
+
 class Pipe {
   constructor() {
+
+    // Stable id so each bird can count pipes it has actually passed
+    this.id = nextPipeId++;
 
     // How big is the empty space (harder: tighter gap)
     let spacing = GAME_CONFIG.pipeGap;

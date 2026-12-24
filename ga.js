@@ -86,13 +86,10 @@ function adaptMutation(stats, previousHigh) {
   }
 }
 
-// Start the game over
+// Start a fresh pipe run without mutating bird scores (required before
+// normalizeFitness so the previous generation's best keeps its fitness).
 function resetGame() {
   counter = 0;
-  // Resetting best bird score to 0
-  if (bestBird) {
-    bestBird.score = 0;
-  }
   pipes = [];
 }
 
@@ -132,6 +129,13 @@ function computeGenerationStats(completed) {
     }
     variance /= n;
   }
+  let bestPipes = 0;
+  for (let i = 0; i < allBirds.length; i++) {
+    if (typeof allBirds[i].pipesPassed === 'number' &&
+      allBirds[i].pipesPassed > bestPipes) {
+      bestPipes = allBirds[i].pipesPassed;
+    }
+  }
   return {
     generation: generation,
     best: n > 0 ? sorted[n - 1] : 0,
@@ -143,6 +147,7 @@ function computeGenerationStats(completed) {
     alive: activeBirds.length,
     population: n,
     frames: generationFrames,
+    bestPipes: bestPipes,
     diversity: computePopulationDiversity(allBirds),
     completed: completed
   };

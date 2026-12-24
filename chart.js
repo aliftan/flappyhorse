@@ -671,6 +671,7 @@ function showGATooltip(index) {
     gaTooltipRow(GA_COLORS.median, 'Median', formatGAScore(d.median)) +
     gaTooltipRow(GA_COLORS.diversity, 'Diversity',
       typeof d.diversity === 'number' ? d.diversity.toFixed(3) : '-') +
+    gaTooltipRow('#aab4c0', 'Pipes (best)', formatGAScore(d.bestPipes || 0)) +
     gaTooltipRow('#aab4c0', 'Range', formatGAScore(d.min) + ' - ' + formatGAScore(d.max)) +
     gaTooltipRow('#aab4c0', 'Std dev', formatGAScore(d.std)) +
     gaTooltipRow('#aab4c0', 'Alive', d.alive + ' / ' + d.population) +
@@ -727,7 +728,7 @@ function exportGAHistoryCsv() {
   }
   let header = [
     'generation', 'best', 'mean', 'median', 'min', 'max', 'std',
-    'diversity', 'alive', 'population', 'frames', 'completed'
+    'diversity', 'alive', 'population', 'frames', 'bestPipes', 'completed'
   ];
   let lines = [header.join(',')];
   for (let i = 0; i < gaHistory.length; i++) {
@@ -744,6 +745,7 @@ function exportGAHistoryCsv() {
       d.alive,
       d.population,
       d.frames,
+      typeof d.bestPipes === 'number' ? d.bestPipes : '',
       d.completed ? 'true' : 'false'
     ].join(','));
   }
