@@ -135,6 +135,39 @@ so changing `config.js` updates descriptions and parameter counts automatically.
   **Load Brain**, **Evaluate Best**, abstract, findings, setup, and evaluation
   table, plus **Download Report (.md)**.
 
+## Cara membaca angka di dashboard
+
+Bayangkan ada **100 kuda** yang belajar terbang melewati celah pipa. Semua kuda
+berlari dan mati, lalu yang paling jago "punya anak" (mewariskan otaknya dengan
+sedikit perubahan acak), dan prosesnya diulang. Satu putaran latihan disebut
+satu **generasi**.
+
+**Skor adalah lamanya bertahan** dalam satuan frame. Karena pipa muncul setiap 70
+frame, kira-kira **tiap 70 angka skor = melewati 1 pipa**.
+
+Contoh cara membacanya:
+
+- **11 generasi:** sudah 11 kali putaran latihan dijalankan.
+- **9058:** rekor resmi (all-time best) sejauh ini, sekitar **129 pipa**.
+- **5375:** kuda terbaik di putaran terakhir bertahan sekitar **76 pipa**.
+- **164:** median skor populasi — setengah dari 100 kuda hanya sanggup bertahan
+  sekitar **2 pipa**. Artinya yang jago baru segelintir.
+- **56868:** skor kuda terbaik di generasi yang sedang berjalan (live), sekitar
+  **800+ pipa**, jauh di atas rekor resmi — belum dihitung sebagai rekor sampai
+  generasinya selesai.
+- **2 dari 5 lulus:** juara lama (misalnya generasi 10) diuji di 5 jalur pipa
+  baru (unseen seeds) dengan target bertahan 8000 frame atau sekitar **114 pipa**.
+  Hanya 2 jalur yang tembus; sisanya mati di sekitar 30–45 pipa.
+- **Mutasi 9.5%:** saat membuat "anak", sebagian kecil bobot otaknya diacak
+  sedikit (dengan kekuatan σ tertentu). Tujuannya agar tetap ada variasi dan
+  kemungkinan menemukan cara terbang yang lebih pintar.
+- **Diversity:** seberapa berbeda otak kuda-kuda itu satu sama lain (jarak rata-rata
+  genom ke kuda terbaik). Angka yang turun berarti populasi makin mirip semua.
+
+**Kesimpulan singkat:** kuda-kuda makin pintar di jalur latihan, tetapi belum
+tentu bisa diandalkan di jalur pipa yang belum pernah dicoba — itulah gunanya
+uji generalisasi 5 unseen seed di panel Research Report.
+
 ## Project structure
 
 ```text
