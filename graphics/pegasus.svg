@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfecff"/>
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#eaf5ff"/>
+      <stop offset="1" stop-color="#c9dcff"/>
+    </linearGradient>
+    <linearGradient id="wingBackGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3efff"/>
+      <stop offset="1" stop-color="#b9cef7"/>
+    </linearGradient>
+    <linearGradient id="manePink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd0e8"/>
+      <stop offset="1" stop-color="#ff8fc7"/>
+    </linearGradient>
+    <linearGradient id="maneBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7f0ff"/>
+      <stop offset="1" stop-color="#84c8ff"/>
+    </linearGradient>
+    <linearGradient id="tailGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9a2ff"/>
+      <stop offset="0.5" stop-color="#ff9ed0"/>
+      <stop offset="1" stop-color="#ffd08f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tail -->
+  <path d="M48 68 C34 62 20 66 10 78 C22 74 30 76 36 80 C26 84 16 92 11 105 C24 95 38 89 52 81 Z"
+        fill="url(#tailGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M45 73 C35 69 25 71 19 77" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- far wing -->
+  <path d="M62 58 C53 40 39 26 20 18 C22 30 24 40 28 48 C18 44 10 46 4 52 C16 58 30 64 45 68 C51 66 57 62 62 58 Z"
+        fill="url(#wingBackGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M54 54 C46 42 36 32 25 25" fill="none" stroke="#8fa8d8" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- far legs -->
+  <path d="M82 79 C90 82 96 88 102 96 C105 100 103 105 98 105 C92 103 85 96 77 88 Z"
+        fill="#d9e7fb" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M95 96 L104 100 L101 108 L92 104 Z" fill="#f7c65c" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M48 80 C40 85 32 93 26 101 C23 105 26 110 31 109 C39 104 48 96 55 87 Z"
+        fill="#d9e7fb" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M25 99 L33 103 L29 112 L21 108 Z" fill="#f7c65c" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- body -->
+  <path d="M42 68 C42 56 54 48 68 50 C80 51 88 57 92 64 C97 70 96 79 90 85 C82 92 68 94 56 90 C48 87 42 78 42 68 Z"
+        fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- neck -->
+  <path d="M76 60 C78 50 84 42 92 34 L105 42 C99 52 94 63 90 73 Z"
+        fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- mane -->
+  <path d="M99 29 C86 22 71 26 60 37 C72 36 80 39 86 43 C76 45 65 53 58 65 C74 58 88 49 99 37 Z"
+        fill="url(#manePink)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M102 33 C92 28 79 30 69 41 C79 40 87 44 92 49 C85 54 77 61 71 71 C87 61 100 50 107 39 Z"
+        fill="url(#maneBlue)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- near front leg -->
+  <path d="M73 81 C81 88 88 97 93 108 C95 113 90 116 86 112 C78 102 69 94 63 88 Z"
+        fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M86 102 L95 106 L91 115 L82 111 Z" fill="#f7c65c" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- near hind leg -->
+  <path d="M48 82 C42 92 36 100 30 110 C28 115 33 118 37 113 C45 102 53 93 59 85 Z"
+        fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M29 104 L38 108 L34 117 L25 113 Z" fill="#f7c65c" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- ears + head -->
+  <path d="M99 30 L97 14 L108 26 Z" fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M107 27 L112 15 L115 30 Z" fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M94 38 C96 28 106 23 114 27 C121 30 124 37 122 44 C120 52 112 56 105 54 C98 52 93 46 94 38 Z"
+        fill="url(#bodyGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- soft muzzle patch -->
+  <path d="M113 38 C119 39 122 42 121 46 C120 51 114 53 109 51 C108 46 109 41 113 38 Z"
+        fill="#ffd9e8" opacity="0.8"/>
+  <circle cx="116" cy="43" r="1.4" fill="#3b466e"/>
+  <circle cx="104" cy="39" r="2.8" fill="#2c3560"/>
+  <circle cx="105" cy="38" r="1" fill="#ffffff"/>
+  <ellipse cx="108" cy="46" rx="3" ry="1.8" fill="#ffb4d2" opacity="0.7"/>
+
+  <!-- near wing -->
+  <path d="M66 59 C60 39 43 19 19 10 C23 24 25 36 28 46 C18 42 9 44 4 50 C17 59 33 67 49 71 C55 69 62 65 66 59 Z"
+        fill="url(#wingGrad)" stroke="#3b466e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M60 55 C52 39 39 25 25 16" fill="none" stroke="#93aada" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M54 60 C42 51 29 43 15 40" fill="none" stroke="#93aada" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M50 65 C38 62 24 57 11 51" fill="none" stroke="#93aada" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M66 59 C61 51 54 42 45 34 C55 36 63 43 68 52 Z" fill="#ffffff" opacity="0.55"/>
+
+  <!-- sparkles -->
+  <path d="M24 82 L26 87 L31 89 L26 91 L24 96 L22 91 L17 89 L22 87 Z" fill="#ffe6a3" opacity="0.9"/>
+  <path d="M8 34 L9.5 38 L13.5 39.5 L9.5 41 L8 45 L6.5 41 L2.5 39.5 L6.5 38 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

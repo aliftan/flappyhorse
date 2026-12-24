@@ -49,7 +49,8 @@ let runStopButton;
 let liveChartTick = 0;
 
 function preload() {
-  birdSprite = loadImage(GAME_ASSETS.bird);
+  // Custom SVG pegasus sprite (falls back to the old bird asset if missing)
+  birdSprite = loadImage(GAME_ASSETS.pegasus || GAME_ASSETS.bird);
   bgImg = loadImage(GAME_ASSETS.background);
   pipeBodySprite = loadImage(GAME_ASSETS.pipe);
   pipePeakSprite = loadImage(GAME_ASSETS.pipe);

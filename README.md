@@ -25,6 +25,8 @@ works offline and from `file://`.
 - **Full-width responsive UI**: full-bleed game canvas with a dashboard below
   (no centered container): a compact control toolbar, full-width GA chart, and
   side-by-side architecture and research report cards on desktop.
+- **Custom SVG pegasus**: the flying character is a hand-made SVG pegasus
+  (`graphics/pegasus.svg`) embedded into `assets.js` so it works offline.
 - **Neuroevolution loop**: a population of 100 birds, each controlled by a
   6 → 12 → 2 sigmoid neural network (110 parameters).
 - **Unbounded generations**: no score or generation cap. A generation ends only
@@ -199,7 +201,7 @@ assets.js           Base64-embedded sprites (enables file:// usage)
 libraries/          Vendored p5.js, Bootstrap CSS, Mermaid.js
 nn/matrix.js        Matrix math (uses p5 seeded random when available)
 nn/nn.js            Minimal neural network with predict/train/copy/mutate/serialize
-graphics/           Original sprite source images
+graphics/           Sprite source images (including custom pegasus.svg)
 ```
 
 ## Notes and limitations
