@@ -238,13 +238,15 @@ function draw() {
   // Current run's best score and pipes passed (live, not yet a verified record)
   let tempHighScore = 0;
   let tempPipesPassed = 0;
+  let tempBestBird = null;
 
   if (!runBest) {
     for (let i = 0; i < activeBirds.length; i++) {
       let s = activeBirds[i].score;
-      if (s > tempHighScore) {
+      if (tempBestBird === null || s > tempHighScore) {
         tempHighScore = s;
         tempPipesPassed = activeBirds[i].pipesPassed;
+        tempBestBird = activeBirds[i];
       }
     }
   } else if (runBestBird) {
@@ -278,15 +280,14 @@ function draw() {
     pipes[i].show();
   }
 
+  // Draw one leading horse. The whole population is still simulated, but
+  // drawing all 100 overlapping sprites looked like duplicated/ghost horses.
   if (runBest) {
     if (runBestBird) {
       runBestBird.show(true);
     }
-  } 
-  else {
-    for (let i = 0; i < activeBirds.length; i++) {
-      activeBirds[i].show();
-    }
+  } else if (tempBestBird) {
+    tempBestBird.show(true);
   }
 
 }
