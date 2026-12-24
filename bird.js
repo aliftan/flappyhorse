@@ -28,10 +28,10 @@ class Bird {
     this.velocity = 0;
     this.flapTimer = 0;
 
-    // bird image
+    // pegasus sprite (sized a bit larger so the 3D detail stays visible)
     this.icon = birdSprite;
-    this.width = 64;
-    this.height = 64;
+    this.width = 72;
+    this.height = 72;
     
     // Is this a copy of another Bird or a new one?
     // The Neural Network is the bird's "brain"
