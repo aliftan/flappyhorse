@@ -111,6 +111,7 @@ function toggleState1() {
     runBestBird = new Bird(sourceBird.brain, false);
     resetGame();
     runBestButton.html('Lanjut Latih');
+    runBestButton.attribute('title', 'Kembali ke latihan');
     modeTitleSpan.html('Mode Uji');
     updateGAStatus('Uji terbaik · tidak dicatat', 'testing');
   } else {
@@ -127,6 +128,7 @@ function toggleState1() {
       resetGame();
     }
     runBestButton.html('Uji Terbaik');
+    runBestButton.attribute('title', 'Lihat juara saat ini tanpa dicatat');
     modeTitleSpan.html('Mode Latih');
     updateGAStatus('Latih · Gen ' + generation, 'training');
   }
@@ -140,9 +142,11 @@ function toggleState2() {
   if (runStop) {
     noLoop();
     runStopButton.html('Lanjut');
+    runStopButton.attribute('title', 'Lanjutkan simulasi');
   } else {
     loop();
     runStopButton.html('Jeda');
+    runStopButton.attribute('title', 'Hentikan sementara simulasi');
   }
 }
 

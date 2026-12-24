@@ -101,6 +101,123 @@
       align-items: stretch;
     }
 
+    /* ---------- Quick guide ---------- */
+    .guide-card {
+      border-color: #cfe1f8;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .guide-card .card-body { padding: 14px 20px 18px; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .guide-grid[hidden] { display: none; }
+
+    @media (max-width: 1100px) {
+      .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .step-num {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .guide-step strong {
+      display: block;
+      font-size: .8rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: .74rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .guide-step b { color: var(--text-soft); font-weight: 600; }
+
+    .action-hint {
+      margin: -6px 0 0;
+      font-size: .7rem;
+      line-height: 1.4;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ---------- Grouped experiment actions ---------- */
+    .action-groups {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .action-group {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .action-group .group-label {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    .action-group .group-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-group .group-hint {
+      grid-column: 2;
+      font-size: .72rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .action-group { grid-template-columns: 1fr; }
+      .action-group .group-hint { grid-column: 1; }
+    }
+
     @media (max-width: 1150px) {
       .bottom-grid { grid-template-columns: 1fr; }
     }
@@ -845,6 +962,48 @@
     </section>
 
     <div class="dashboard">
+      <section class="card guide-card" aria-label="Panduan singkat">
+        <div class="card-header">
+          <div>
+            <span class="card-kicker">Mulai di sini</span>
+            <h5>Panduan Singkat</h5>
+          </div>
+          <button type="button" id="toggleGuide" class="btn btn-sm btn-outline-secondary" aria-expanded="true">Sembunyikan</button>
+        </div>
+        <div class="card-body">
+          <div id="guideBody" class="guide-grid">
+            <div class="guide-step">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Latih</strong>
+                <p>Biarkan berjalan otomatis. Atur <b>Kecepatan</b> atau klik <b>Jeda</b>.</p>
+              </div>
+            </div>
+            <div class="guide-step">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Lihat juara</strong>
+                <p>Klik <b>Uji Terbaik</b>. Klik <b>Lanjut Latih</b> untuk kembali.</p>
+              </div>
+            </div>
+            <div class="guide-step">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Uji &amp; simpan</strong>
+                <p><b>Uji Generalisasi</b> / <b>Uji Stress</b> cek jalur baru. <b>Simpan Brain</b> simpan juara.</p>
+              </div>
+            </div>
+            <div class="guide-step">
+              <span class="step-num">4</span>
+              <div>
+                <strong>Ambil hasil</strong>
+                <p><b>Ekspor CSV</b> untuk data grafik. <b>Unduh Laporan</b> untuk ringkasan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="card control-card" aria-label="Kontrol simulasi">
         <div class="card-header">
           <div class="mode-wrap">
@@ -888,9 +1047,10 @@
           </div>
 
           <div class="action-row">
-            <button type="button" id="best" class="btn btn-primary btn-lg">Uji Terbaik</button>
-            <button type="button" id="stop" class="btn btn-danger btn-lg">Jeda</button>
+            <button type="button" id="best" class="btn btn-primary btn-lg" title="Lihat juara saat ini tanpa dicatat">Uji Terbaik</button>
+            <button type="button" id="stop" class="btn btn-danger btn-lg" title="Jeda atau lanjutkan simulasi">Jeda</button>
           </div>
+          <p class="action-hint">Uji Terbaik = lihat juara (tidak dicatat) · Jeda = hentikan sementara</p>
         </div>
       </section>
 
@@ -901,8 +1061,8 @@
             <span id="gaStatus" class="badge ga-status ga-status-training">Latih</span>
           </div>
           <div class="ga-header-actions">
-            <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary">Ekspor CSV</button>
-            <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary">Reset Grafik</button>
+            <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary" title="Unduh riwayat generasi (CSV)">Ekspor CSV</button>
+            <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary" title="Kosongkan grafik tanpa mengubah latihan">Reset Grafik</button>
           </div>
         </div>
         <div class="card-body">
@@ -980,30 +1140,47 @@
             <span id="reportBadge" class="badge ga-status ga-status-training">Otomatis</span>
           </div>
           <div class="ga-header-actions">
-            <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary">Unduh Laporan (.md)</button>
+            <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary" title="Unduh ringkasan riset (.md)">Unduh Laporan (.md)</button>
           </div>
         </div>
         <div class="card-body">
-          <div class="experiment-bar">
-            <div class="exp-field">
-              <label for="seedInput">Seed</label>
-              <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
+          <div class="action-groups">
+            <div class="action-group">
+              <div class="group-label">Eksperimen</div>
+              <div class="group-controls">
+                <div class="exp-field">
+                  <label for="seedInput">Seed</label>
+                  <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
+                </div>
+                <div class="exp-field">
+                  <label for="difficultySelect">Kesulitan</label>
+                  <select id="difficultySelect" class="form-control form-control-sm">
+                    <option value="normal">Normal</option>
+                    <option value="hard" selected>Sulit</option>
+                    <option value="extreme">Ekstrem</option>
+                    <option value="extremePlus">Ekstrem+</option>
+                  </select>
+                </div>
+                <button type="button" id="applySeed" class="btn btn-sm btn-primary" title="Mulai ulang latihan dari generasi 1">Terapkan &amp; Mulai Ulang</button>
+                <span class="exp-active">Seed aktif: <span id="activeSeed" class="badge badge-primary">12345</span></span>
+              </div>
+              <div class="group-hint">Mulai ulang latihan dengan seed &amp; kesulitan ini.</div>
             </div>
-            <div class="exp-field">
-              <label for="difficultySelect">Kesulitan</label>
-              <select id="difficultySelect" class="form-control form-control-sm">
-                <option value="normal">Normal</option>
-                <option value="hard" selected>Sulit</option>
-                <option value="extreme">Ekstrem</option>
-                <option value="extremePlus">Ekstrem+</option>
-              </select>
+            <div class="action-group">
+              <div class="group-label">Brain</div>
+              <div class="group-controls">
+                <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success" title="Simpan brain terbaik ke browser">Simpan Brain</button>
+                <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success" title="Muat brain tersimpan">Muat Brain</button>
+              </div>
+              <div class="group-hint">Simpan atau muat juara di browser ini.</div>
             </div>
-            <button type="button" id="applySeed" class="btn btn-sm btn-primary">Terapkan &amp; Mulai Ulang</button>
-            <span class="exp-active">Seed aktif: <span id="activeSeed" class="badge badge-primary">12345</span></span>
-            <span class="exp-sep" aria-hidden="true"></span>
-            <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success">Simpan Brain</button>
-            <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success">Muat Brain</button>
-            <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info">Uji Generalisasi</button>
+            <div class="action-group">
+              <div class="group-label">Uji</div>
+              <div class="group-controls">
+                <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info" title="Uji brain di 5 seed pipa baru">Uji Generalisasi</button>
+              </div>
+              <div class="group-hint">Cek brain di 5 jalur pipa baru (target 8.000 frame).</div>
+            </div>
           </div>
           <small id="brainSavedInfo" class="text-muted d-block mb-3">Belum ada brain tersimpan</small>
 
@@ -1012,7 +1189,7 @@
               <div class="section-label" style="margin-bottom: 2px">Uji Stress</div>
               <div id="stressInfo" class="stress-info"></div>
             </div>
-            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info">Jalankan Uji Stress</button>
+            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info" title="Uji brain di 20 seed pipa baru">Jalankan Uji Stress</button>
           </div>
           <div id="stressStatus" class="stress-status"></div>
           <div id="stressResult"></div>

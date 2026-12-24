@@ -30,12 +30,51 @@ function initResearchUI() {
   if (stressButton) {
     stressButton.addEventListener('click', handleRunStressTest);
   }
+  let guideButton = document.getElementById('toggleGuide');
+  if (guideButton) {
+    guideButton.addEventListener('click', handleToggleGuide);
+  }
+  initGuideUI();
   syncDifficultySelect(GAME_CONFIG.difficulty);
   updateSavedBrainInfo();
   updateMutationDisplay();
   updateStressInfo();
   renderStressResult();
   updateResearchReport();
+}
+
+// ---------- Quick guide toggle ----------
+
+function setGuideVisibility(hidden, persist) {
+  let body = document.getElementById('guideBody');
+  let button = document.getElementById('toggleGuide');
+  if (!body || !button) {
+    return;
+  }
+  body.hidden = hidden;
+  button.textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
+  button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  if (persist) {
+    try {
+      localStorage.setItem('flappyhorse_guide_hidden_v1', hidden ? '1' : '0');
+    } catch (error) {}
+  }
+}
+
+function initGuideUI() {
+  let hidden = false;
+  try {
+    hidden = localStorage.getItem('flappyhorse_guide_hidden_v1') === '1';
+  } catch (error) {}
+  setGuideVisibility(hidden, false);
+}
+
+function handleToggleGuide() {
+  let body = document.getElementById('guideBody');
+  if (!body) {
+    return;
+  }
+  setGuideVisibility(!body.hidden, true);
 }
 
 // ---------- Difficulty presets ----------
@@ -107,6 +146,7 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
     loop();
     if (runStopButton) {
       runStopButton.html('Jeda');
+      runStopButton.attribute('title', 'Hentikan sementara simulasi');
     }
   }
   runBest = false;
@@ -114,6 +154,7 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   trainingSnapshot = null;
   if (runBestButton) {
     runBestButton.html('Uji Terbaik');
+    runBestButton.attribute('title', 'Lihat juara saat ini tanpa dicatat');
   }
   if (modeTitleSpan) {
     modeTitleSpan.html('Mode Latih');

@@ -19,7 +19,8 @@ from `file://`.
 
 ## Features
 
-- **Full-width responsive UI**: full-bleed canvas, compact control toolbar,
+- **Full-width responsive UI**: full-bleed canvas, collapsible quick-start
+  guide, compact control toolbar, grouped actions with hints/tooltips,
   full-width GA chart, and side-by-side architecture/report cards on desktop.
 - **Custom SVG pegasus**: hand-made 3D-shaded vector sprite (`graphics/pegasus.svg`).
 - **Neuroevolution**: 100 birds, each driven by a `6 → 12 → 2` sigmoid network
