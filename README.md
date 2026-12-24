@@ -29,7 +29,7 @@ from `file://`.
   adaptive mutation that shrinks on progress and grows after stagnation.
 - **Live dashboard**: best/mean/median/min–max/all-time curves, in-progress
   generation (dashed), population diversity chart, and hover tooltips.
-- **Controls**: 1×–50× speed, FPS badge, Jeda / Lanjut pause, and one **Test**
+- **Controls**: 1×–100× speed, FPS badge, Jeda / Lanjut pause, and one **Test**
   button.
 - **Difficulty presets**: Normal, Sulit (default), Ekstrem, Ekstrem+.
 - **Reproducible experiments**: deterministic seeds, auto-save of the best brain

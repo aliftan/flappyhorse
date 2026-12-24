@@ -158,7 +158,7 @@ function draw() {
   drawBackgroundCover();
   drawSkyEffects();
 
-  // Real FPS readout (target 60 FPS, up to 50x simulation speed)
+  // Real FPS readout (target 60 FPS, up to 100x simulation speed)
   fpsTick += 1;
   if (fpsTick >= 15) {
     fpsTick = 0;
