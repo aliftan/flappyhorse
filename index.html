@@ -111,17 +111,11 @@
 
     .guide-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
 
-    .guide-grid[hidden] { display: none; }
-
-    @media (max-width: 1100px) {
-      .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 600px) {
+    @media (max-width: 900px) {
       .guide-grid { grid-template-columns: 1fr; }
     }
 
@@ -167,11 +161,35 @@
 
     .action-hint {
       margin: -6px 0 0;
-      font-size: .7rem;
+      font-size: .72rem;
       line-height: 1.4;
       color: var(--muted);
       text-align: center;
     }
+
+    .advanced-panel {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .advanced-panel summary {
+      cursor: pointer;
+      padding: 9px 12px;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      user-select: none;
+    }
+
+    .advanced-panel summary:hover { color: var(--text); }
+
+    .advanced-body {
+      padding: 2px 10px 10px;
+    }
+
+    .advanced-body .action-group { background: #ffffff; }
 
     /* ---------- Grouped experiment actions ---------- */
     .action-groups {
@@ -973,7 +991,6 @@
             <span class="card-kicker">Mulai di sini</span>
             <h5>Panduan Singkat</h5>
           </div>
-          <button type="button" id="toggleGuide" class="btn btn-sm btn-outline-secondary" aria-expanded="true">Sembunyikan</button>
         </div>
         <div class="card-body">
           <div id="guideBody" class="guide-grid">
@@ -981,28 +998,21 @@
               <span class="step-num">1</span>
               <div>
                 <strong>Latih</strong>
-                <p>Biarkan berjalan otomatis. Atur <b>Kecepatan</b> atau klik <b>Jeda</b>.</p>
+                <p>Jalan otomatis. Atur <b>Kecepatan</b> atau klik <b>Jeda</b>.</p>
               </div>
             </div>
             <div class="guide-step">
               <span class="step-num">2</span>
               <div>
-                <strong>Lihat juara</strong>
-                <p>Klik <b>Uji Terbaik</b>. Klik <b>Lanjut Latih</b> untuk kembali.</p>
+                <strong>Test</strong>
+                <p>Satu klik <b>Test</b> untuk uji generalisasi (5 seed) + stress (20 seed).</p>
               </div>
             </div>
             <div class="guide-step">
               <span class="step-num">3</span>
               <div>
-                <strong>Uji &amp; simpan</strong>
-                <p>Brain juara tersimpan otomatis saat rekor. <b>Uji Generalisasi</b> / <b>Uji Stress</b> cek jalur baru.</p>
-              </div>
-            </div>
-            <div class="guide-step">
-              <span class="step-num">4</span>
-              <div>
-                <strong>Ambil hasil</strong>
-                <p><b>Ekspor CSV</b> untuk data grafik. <b>Unduh Laporan</b> untuk ringkasan.</p>
+                <strong>Laporan</strong>
+                <p>Lihat hasil di <b>Laporan Riset</b>. Ekspor/pengaturan ada di <b>Pengaturan &amp; Ekspor</b>.</p>
               </div>
             </div>
           </div>
@@ -1052,10 +1062,10 @@
           </div>
 
           <div class="action-row">
-            <button type="button" id="best" class="btn btn-primary btn-lg" title="Lihat juara saat ini tanpa dicatat">Uji Terbaik</button>
             <button type="button" id="stop" class="btn btn-danger btn-lg" title="Jeda atau lanjutkan simulasi">Jeda</button>
+            <button type="button" id="runTest" class="btn btn-primary btn-lg" title="Uji generalisasi + stress otomatis">Test</button>
           </div>
-          <p class="action-hint">Uji Terbaik = lihat juara (tidak dicatat) · Jeda = hentikan sementara</p>
+          <p id="testStatus" class="action-hint">Siap. Klik Test untuk uji generalisasi + stress.</p>
         </div>
       </section>
 
@@ -1064,9 +1074,6 @@
           <div class="ga-header-title">
             <h5>Kurva Algoritma Genetika</h5>
             <span id="gaStatus" class="badge ga-status ga-status-training">Latih</span>
-          </div>
-          <div class="ga-header-actions">
-            <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary" title="Unduh riwayat generasi (CSV)">Ekspor CSV</button>
           </div>
         </div>
         <div class="card-body">
@@ -1143,56 +1150,58 @@
             <h5>Laporan Riset</h5>
             <span id="reportBadge" class="badge ga-status ga-status-training">Otomatis</span>
           </div>
-          <div class="ga-header-actions">
-            <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary" title="Unduh ringkasan riset (.md)">Unduh Laporan (.md)</button>
-          </div>
         </div>
         <div class="card-body">
-          <div class="action-groups">
-            <div class="action-group">
-              <div class="group-label">Eksperimen</div>
-              <div class="group-controls">
-                <div class="exp-field">
-                  <label for="seedInput">Seed</label>
-                  <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
+          <details class="advanced-panel">
+            <summary>Pengaturan &amp; Ekspor</summary>
+            <div class="advanced-body">
+              <div class="action-groups">
+                <div class="action-group">
+                  <div class="group-label">Eksperimen</div>
+                  <div class="group-controls">
+                    <div class="exp-field">
+                      <label for="seedInput">Seed</label>
+                      <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
+                    </div>
+                    <div class="exp-field">
+                      <label for="difficultySelect">Kesulitan</label>
+                      <select id="difficultySelect" class="form-control form-control-sm">
+                        <option value="normal">Normal</option>
+                        <option value="hard" selected>Sulit</option>
+                        <option value="extreme">Ekstrem</option>
+                        <option value="extremePlus">Ekstrem+</option>
+                      </select>
+                    </div>
+                    <button type="button" id="applySeed" class="btn btn-sm btn-primary" title="Mulai ulang latihan dari generasi 1">Terapkan &amp; Mulai Ulang</button>
+                    <span class="exp-active">Seed aktif: <span id="activeSeed" class="badge badge-primary">12345</span></span>
+                  </div>
+                  <div class="group-hint">Mulai ulang latihan dengan seed &amp; kesulitan ini.</div>
                 </div>
-                <div class="exp-field">
-                  <label for="difficultySelect">Kesulitan</label>
-                  <select id="difficultySelect" class="form-control form-control-sm">
-                    <option value="normal">Normal</option>
-                    <option value="hard" selected>Sulit</option>
-                    <option value="extreme">Ekstrem</option>
-                    <option value="extremePlus">Ekstrem+</option>
-                  </select>
+                <div class="action-group">
+                  <div class="group-label">Brain</div>
+                  <div class="group-controls">
+                    <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success" title="Muat brain juara yang tersimpan">Muat Brain</button>
+                  </div>
+                  <div class="group-hint">Brain juara otomatis disimpan saat rekor.</div>
                 </div>
-                <button type="button" id="applySeed" class="btn btn-sm btn-primary" title="Mulai ulang latihan dari generasi 1">Terapkan &amp; Mulai Ulang</button>
-                <span class="exp-active">Seed aktif: <span id="activeSeed" class="badge badge-primary">12345</span></span>
+                <div class="action-group">
+                  <div class="group-label">Ekspor</div>
+                  <div class="group-controls">
+                    <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary" title="Unduh riwayat generasi (CSV)">Ekspor CSV</button>
+                    <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary" title="Unduh ringkasan riset (.md)">Unduh Laporan (.md)</button>
+                  </div>
+                  <div class="group-hint">Ekspor data grafik atau laporan riset.</div>
+                </div>
               </div>
-              <div class="group-hint">Mulai ulang latihan dengan seed &amp; kesulitan ini.</div>
+              <small id="brainSavedInfo" class="text-muted d-block">Belum ada brain tersimpan</small>
             </div>
-            <div class="action-group">
-              <div class="group-label">Brain</div>
-              <div class="group-controls">
-                <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success" title="Muat brain juara yang tersimpan">Muat Brain</button>
-              </div>
-              <div class="group-hint">Brain juara otomatis disimpan saat rekor. Muat untuk kembali ke juara tersimpan.</div>
-            </div>
-            <div class="action-group">
-              <div class="group-label">Uji</div>
-              <div class="group-controls">
-                <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info" title="Uji brain di 5 seed pipa baru">Uji Generalisasi</button>
-              </div>
-              <div class="group-hint">Cek brain di 5 jalur pipa baru (target 8.000 frame).</div>
-            </div>
-          </div>
-          <small id="brainSavedInfo" class="text-muted d-block mb-3">Belum ada brain tersimpan</small>
+          </details>
 
           <div class="stress-bar">
             <div>
               <div class="section-label" style="margin-bottom: 2px">Uji Stress</div>
               <div id="stressInfo" class="stress-info"></div>
             </div>
-            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info" title="Uji brain di 20 seed pipa baru">Jalankan Uji Stress</button>
           </div>
           <div id="stressStatus" class="stress-status"></div>
           <div id="stressResult"></div>

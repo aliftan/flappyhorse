@@ -19,9 +19,9 @@ from `file://`.
 
 ## Features
 
-- **Full-width responsive UI**: full-bleed canvas, collapsible quick-start
-  guide, compact control toolbar, grouped actions with hints/tooltips,
-  full-width GA chart, and side-by-side architecture/report cards on desktop.
+- **Minimal UI**: full-bleed canvas, quick-start guide, one-click **Test**
+  button (runs all evaluations), Jeda/Lanjut, and a collapsible
+  "Pengaturan & Ekspor" panel for advanced controls/exports.
 - **Custom SVG pegasus**: hand-made 3D-shaded vector sprite (`graphics/pegasus.svg`).
 - **Neuroevolution**: 100 birds, each driven by a `6 → 12 → 2` sigmoid network
   (110 parameters). Generations are unbounded and end when every bird crashes.
@@ -29,16 +29,16 @@ from `file://`.
   adaptive mutation that shrinks on progress and grows after stagnation.
 - **Live dashboard**: best/mean/median/min–max/all-time curves, in-progress
   generation (dashed), population diversity chart, and hover tooltips.
-- **Controls**: 1×–20× speed, FPS badge, Run Best / Continue Training (paused
-  training state is preserved), Stop / Restart, and difficulty presets.
-- **Difficulty presets**: Normal, Hard (default), Extreme, Extreme+.
+- **Controls**: 1×–20× speed, FPS badge, Jeda / Lanjut pause, and one **Test**
+  button.
+- **Difficulty presets**: Normal, Sulit (default), Ekstrem, Ekstrem+.
 - **Reproducible experiments**: deterministic seeds, auto-save of the best brain
-  on a new record via `localStorage`, load/restart from the UI.
-- **Evaluation**: unseen-seed generalization test (5 seeds × 8,000 frames) and a
-  non-blocking stress test (20 seeds × 20,000 frames) with
-  best/median/p10/worst/pass stats.
+  on a new record via `localStorage`, load/restart in the advanced panel.
+- **One-click evaluation**: **Test** runs the unseen-seed generalization test
+  (5 seeds × 8,000 frames) then a non-blocking stress test
+  (20 seeds × 20,000 frames), with progress and best/median/p10/worst/pass stats.
 - **Research report**: auto-generated abstract, findings, setup, evaluation
-  tables, Markdown export, and CSV export of generation history.
+  tables, plus Markdown and CSV export from the advanced panel.
 - **Architecture diagram**: Mermaid.js diagram generated from the active config.
 
 ## How it works

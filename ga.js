@@ -174,9 +174,6 @@ function finishGeneration() {
     if (typeof autoSaveBestBrain === 'function') {
       autoSaveBestBrain(bestBird, stats.best, stats.generation);
     }
-    if (typeof runGeneralizationTest === 'function') {
-      runGeneralizationTest(bestBird.brain, stats, true);
-    }
   }
   nextGeneration();
   generation += 1;

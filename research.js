@@ -4,8 +4,8 @@
 let activeSeed = 12345;
 let generalizationResult = null;
 let stressTestResult = null;
-let stressRunning = false;
-let stressRunToken = 0;
+let testRunning = false;
+let testRunToken = 0;
 
 function initResearchUI() {
   let applyButton = document.getElementById('applySeed');
@@ -16,63 +16,28 @@ function initResearchUI() {
   if (loadButton) {
     loadButton.addEventListener('click', handleLoadBrain);
   }
-  let evalButton = document.getElementById('evaluateBest');
-  if (evalButton) {
-    evalButton.addEventListener('click', handleEvaluateBest);
-  }
   let reportButton = document.getElementById('exportReport');
   if (reportButton) {
     reportButton.addEventListener('click', exportResearchReportMarkdown);
   }
-  let stressButton = document.getElementById('runStressTest');
-  if (stressButton) {
-    stressButton.addEventListener('click', handleRunStressTest);
+  let testButton = document.getElementById('runTest');
+  if (testButton) {
+    testButton.addEventListener('click', handleRunAllTests);
   }
-  let guideButton = document.getElementById('toggleGuide');
-  if (guideButton) {
-    guideButton.addEventListener('click', handleToggleGuide);
-  }
-  initGuideUI();
   syncDifficultySelect(GAME_CONFIG.difficulty);
   updateSavedBrainInfo();
   updateMutationDisplay();
   updateStressInfo();
   renderStressResult();
+  resetTestStatus();
   updateResearchReport();
 }
 
-// ---------- Quick guide toggle ----------
-
-function setGuideVisibility(hidden, persist) {
-  let body = document.getElementById('guideBody');
-  let button = document.getElementById('toggleGuide');
-  if (!body || !button) {
-    return;
+function resetTestStatus() {
+  let statusEl = document.getElementById('testStatus');
+  if (statusEl) {
+    statusEl.textContent = 'Siap. Klik Test untuk uji generalisasi + stress.';
   }
-  body.hidden = hidden;
-  button.textContent = hidden ? 'Tampilkan' : 'Sembunyikan';
-  button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-  if (persist) {
-    try {
-      localStorage.setItem('flappyhorse_guide_hidden_v1', hidden ? '1' : '0');
-    } catch (error) {}
-  }
-}
-
-function initGuideUI() {
-  let hidden = false;
-  try {
-    hidden = localStorage.getItem('flappyhorse_guide_hidden_v1') === '1';
-  } catch (error) {}
-  setGuideVisibility(hidden, false);
-}
-
-function handleToggleGuide() {
-  let body = document.getElementById('guideBody');
-  if (!body) {
-    return;
-  }
-  setGuideVisibility(!body.hidden, true);
 }
 
 // ---------- Difficulty presets ----------
@@ -172,9 +137,10 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   mutationStrength = GAME_CONFIG.mutationStrength.initial;
   generalizationResult = null;
   stressTestResult = null;
-  stressRunToken += 1;
-  stressRunning = false;
-  setStressButtonRunning(false);
+  testRunToken += 1;
+  testRunning = false;
+  setTestButtonRunning(false);
+  resetTestStatus();
   resetGAHistory();
 
   activeBirds = [];
@@ -369,10 +335,6 @@ function simulateBrainEpisode(brain, seed, maxFrames) {
   return { score: bird.score, pipes: bird.pipesPassed };
 }
 
-function simulateBrainScore(brain, seed, maxFrames) {
-  return simulateBrainEpisode(brain, seed, maxFrames).score;
-}
-
 // ---------- Stress test (multi-seed, long-horizon headless evaluation) ----------
 
 function percentileFromSorted(sorted, p) {
@@ -404,8 +366,7 @@ function renderStressResult() {
   if (!stressTestResult) {
     resultEl.innerHTML = '';
     if (statusEl) {
-      statusEl.textContent = 'Belum diuji. Uji brain terbaik di ' +
-        GAME_CONFIG.stressTestSeeds.length + ' seed baru.';
+      statusEl.textContent = 'Belum diuji. Klik Test untuk menjalankan semua uji.';
     }
     return;
   }
@@ -448,103 +409,171 @@ function renderStressResult() {
   }
 }
 
-function setStressButtonRunning(running) {
-  let button = document.getElementById('runStressTest');
+function setTestButtonRunning(running) {
+  let button = document.getElementById('runTest');
   if (!button) {
     return;
   }
   button.disabled = running;
-  button.textContent = running ? 'Menguji...' : 'Jalankan Uji Stress';
+  button.textContent = running ? 'Menguji...' : 'Test';
 }
 
-function handleRunStressTest() {
-  if (stressRunning) {
+// One button runs all tests automatically: 5-seed generalization first,
+// then 20-seed long-horizon stress test. Yields between seeds so UI stays live.
+function handleRunAllTests() {
+  if (testRunning) {
     return;
   }
   let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
-  let statusEl = document.getElementById('stressStatus');
+  let statusEl = document.getElementById('testStatus');
   if (!bird) {
     if (statusEl) {
       statusEl.textContent = 'Belum ada burung untuk diuji.';
     }
     return;
   }
-  stressRunning = true;
-  let token = ++stressRunToken;
+  testRunning = true;
+  let token = ++testRunToken;
   let brain = bird.brain;
-  let seeds = GAME_CONFIG.stressTestSeeds.slice();
-  let maxFrames = GAME_CONFIG.stressTestMaxFrames;
-  let difficulty = GAME_CONFIG.difficulty;
   let startGeneration = generation;
   let trainingSeed = activeSeed;
+  let difficulty = GAME_CONFIG.difficulty;
+  let trainingScore = highScore || bird.score || 0;
+  let genSeeds = GAME_CONFIG.evaluationSeeds.slice();
+  let genMaxFrames = GAME_CONFIG.evaluationMaxFrames;
+  let stressSeeds = GAME_CONFIG.stressTestSeeds.slice();
+  let stressMaxFrames = GAME_CONFIG.stressTestMaxFrames;
   let started = Date.now();
-  let results = [];
-  let scores = [];
-  let totalScore = 0;
-  let totalPipes = 0;
-  let passCount = 0;
-  let index = 0;
-  setStressButtonRunning(true);
 
-  function finishRun() {
-    let sorted = scores.slice().sort((a, b) => a - b);
-    let n = results.length;
+  let genResults = [];
+  let genTotal = 0;
+  let genMin = Infinity;
+  let genMax = 0;
+  let genPass = 0;
+
+  let stressResults = [];
+  let stressScores = [];
+  let stressTotal = 0;
+  let stressPipes = 0;
+  let stressPass = 0;
+
+  let phase = 'gen';
+  let index = 0;
+
+  generalizationResult = null;
+  stressTestResult = null;
+  renderStressResult();
+  updateResearchReport();
+  setTestButtonRunning(true);
+
+  function finishAll() {
+    let ng = genResults.length;
+    generalizationResult = {
+      generation: startGeneration,
+      trainingScore: trainingScore,
+      maxFrames: genMaxFrames,
+      results: genResults,
+      passCount: genPass,
+      averageScore: ng > 0 ? genTotal / ng : 0,
+      minScore: ng > 0 ? genMin : 0,
+      maxScore: genMax,
+      automatic: false
+    };
+    let sorted = stressScores.slice().sort((a, b) => a - b);
+    let ns = stressResults.length;
     stressTestResult = {
       generation: startGeneration,
       difficulty: difficulty,
       trainingSeed: trainingSeed,
-      maxFrames: maxFrames,
-      targetPipes: Math.floor(maxFrames / GAME_CONFIG.pipeInterval),
-      results: results,
-      passCount: passCount,
-      passRate: n > 0 ? passCount / n : 0,
-      best: n > 0 ? sorted[n - 1] : 0,
+      maxFrames: stressMaxFrames,
+      targetPipes: Math.floor(stressMaxFrames / GAME_CONFIG.pipeInterval),
+      results: stressResults,
+      passCount: stressPass,
+      passRate: ns > 0 ? stressPass / ns : 0,
+      best: ns > 0 ? sorted[ns - 1] : 0,
       median: percentileFromSorted(sorted, 0.5),
       p10: percentileFromSorted(sorted, 0.1),
-      worst: n > 0 ? sorted[0] : 0,
-      averageScore: n > 0 ? totalScore / n : 0,
-      averagePipes: n > 0 ? totalPipes / n : 0,
+      worst: ns > 0 ? sorted[0] : 0,
+      averageScore: ns > 0 ? stressTotal / ns : 0,
+      averagePipes: ns > 0 ? stressPipes / ns : 0,
       elapsedMs: Date.now() - started,
       timestamp: new Date().toISOString()
     };
-    stressRunning = false;
-    setStressButtonRunning(false);
+    testRunning = false;
+    setTestButtonRunning(false);
     renderStressResult();
     updateResearchReport();
+    if (statusEl) {
+      statusEl.innerHTML = 'Selesai: generalisasi ' + genPass + '/' + ng +
+        ' lulus · stress ' + stressPass + '/' + ns + ' lulus · ' +
+        (Date.now() - started) + ' ms';
+    }
   }
 
   function step() {
-    if (token !== stressRunToken) {
-      stressRunning = false;
-      setStressButtonRunning(false);
+    if (token !== testRunToken) {
       return;
     }
-    if (index >= seeds.length) {
-      finishRun();
+    if (phase === 'gen') {
+      if (index >= genSeeds.length) {
+        phase = 'stress';
+        index = 0;
+        step();
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Menguji generalisasi ' +
+          (index + 1) + '/' + genSeeds.length + '...';
+      }
+      window.setTimeout(() => {
+        if (token !== testRunToken) {
+          return;
+        }
+        let seed = genSeeds[index];
+        let episode = simulateBrainEpisode(brain, seed, genMaxFrames);
+        let passed = episode.score >= genMaxFrames;
+        genResults.push({ seed: seed, score: episode.score, passed: passed });
+        genTotal += episode.score;
+        if (episode.score < genMin) {
+          genMin = episode.score;
+        }
+        if (episode.score > genMax) {
+          genMax = episode.score;
+        }
+        if (passed) {
+          genPass += 1;
+        }
+        index += 1;
+        step();
+      }, 0);
+      return;
+    }
+    if (index >= stressSeeds.length) {
+      finishAll();
       return;
     }
     if (statusEl) {
-      statusEl.textContent = 'Menguji seed ' + (index + 1) + '/' + seeds.length + '...';
+      statusEl.textContent = 'Menguji stress ' +
+        (index + 1) + '/' + stressSeeds.length + '...';
     }
     window.setTimeout(() => {
-      if (token !== stressRunToken) {
-        stressRunning = false;
-        setStressButtonRunning(false);
+      if (token !== testRunToken) {
         return;
       }
-      let episode = simulateBrainEpisode(brain, seeds[index], maxFrames);
-      let passed = episode.score >= maxFrames;
-      results.push({
-        seed: seeds[index],
+      let seed = stressSeeds[index];
+      let episode = simulateBrainEpisode(brain, seed, stressMaxFrames);
+      let passed = episode.score >= stressMaxFrames;
+      stressResults.push({
+        seed: seed,
         score: episode.score,
         pipes: episode.pipes,
         passed: passed
       });
-      scores.push(episode.score);
-      totalScore += episode.score;
-      totalPipes += episode.pipes;
+      stressScores.push(episode.score);
+      stressTotal += episode.score;
+      stressPipes += episode.pipes;
       if (passed) {
-        passCount += 1;
+        stressPass += 1;
       }
       index += 1;
       step();
@@ -552,76 +581,6 @@ function handleRunStressTest() {
   }
 
   step();
-}
-
-function runGeneralizationTest(brain, stats, isAuto) {
-  if (!brain) {
-    return null;
-  }
-  let gen = stats && typeof stats.generation === 'number' ? stats.generation : generation;
-  let trainingScore = stats && typeof stats.best === 'number' ? stats.best : highScore;
-  let maxFrames = GAME_CONFIG.evaluationMaxFrames;
-  let results = [];
-  let total = 0;
-  let minScore = Infinity;
-  let maxScore = 0;
-  let passCount = 0;
-  for (let i = 0; i < GAME_CONFIG.evaluationSeeds.length; i++) {
-    let seed = GAME_CONFIG.evaluationSeeds[i];
-    let score = simulateBrainScore(brain, seed, maxFrames);
-    let passed = score >= maxFrames;
-    results.push({ seed: seed, score: score, passed: passed });
-    total += score;
-    if (score < minScore) {
-      minScore = score;
-    }
-    if (score > maxScore) {
-      maxScore = score;
-    }
-    if (passed) {
-      passCount += 1;
-    }
-  }
-  generalizationResult = {
-    generation: gen,
-    trainingScore: trainingScore,
-    maxFrames: maxFrames,
-    results: results,
-    passCount: passCount,
-    averageScore: results.length ? total / results.length : 0,
-    minScore: results.length ? minScore : 0,
-    maxScore: maxScore,
-    automatic: !!isAuto
-  };
-  updateResearchReport();
-  return generalizationResult;
-}
-
-function handleEvaluateBest() {
-  let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
-  if (!bird) {
-    return;
-  }
-  let button = document.getElementById('evaluateBest');
-  if (button) {
-    button.disabled = true;
-    button.textContent = 'Menguji...';
-  }
-  let brain = bird.brain;
-  let stats = {
-    generation: generation,
-    best: highScore || bird.score || 0
-  };
-  window.setTimeout(() => {
-    try {
-      runGeneralizationTest(brain, stats, false);
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = 'Uji Generalisasi';
-      }
-    }
-  }, 10);
 }
 
 // ---------- Research report ----------
@@ -682,7 +641,7 @@ function updateResearchReport() {
   // Evaluation panel
   if (!generalizationResult) {
     evalEl.innerHTML = '<p class="text-muted mb-0">Belum diuji. ' +
-      'Klik <strong>Uji Generalisasi</strong> atau pecahkan rekor generasi.</p>';
+      'Klik <strong>Test</strong> untuk menjalankan semua uji.</p>';
   } else {
     let g = generalizationResult;
     let badgeClass = g.passCount === g.results.length ?
