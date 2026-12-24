@@ -4,11 +4,6 @@ A browser-based Flappy Bird clone that learns to play itself with a neuroevoluti
 (genetic algorithm) loop, plus a built-in experiment dashboard for tracking and
 reporting training runs.
 
-Inspired by [Daniel Shiffman's](https://github.com/shiffman) Coding Train
-tutorials, this version extends the original demo with a harder game setup,
-adaptive mutation, reproducible seeds, brain persistence, unseen-seed
-generalization tests, and an auto-generated research report.
-
 ## Quick start
 
 No build step is required. Either:
