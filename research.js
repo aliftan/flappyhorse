@@ -106,17 +106,17 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
     runStop = false;
     loop();
     if (runStopButton) {
-      runStopButton.html('Stop Game');
+      runStopButton.html('Jeda');
     }
   }
   runBest = false;
   runBestBird = null;
   trainingSnapshot = null;
   if (runBestButton) {
-    runBestButton.html('Run Best');
+    runBestButton.html('Uji Terbaik');
   }
   if (modeTitleSpan) {
-    modeTitleSpan.html('Training!');
+    modeTitleSpan.html('Mode Latih');
   }
 
   applySeedToRNG(seed);
@@ -150,7 +150,7 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   updateMutationDisplay();
   updateStressInfo();
   renderStressResult();
-  updateGAStatus('Training - Generation ' + generation, 'training');
+  updateGAStatus('Latih · Gen ' + generation, 'training');
   updateSavedBrainInfo();
   updateResearchReport();
 }
@@ -232,7 +232,7 @@ function handleSaveBrain() {
   let ok = writeBrainToStorage(bird, score, generation);
   let info = document.getElementById('brainSavedInfo');
   if (info && !ok) {
-    info.textContent = 'Gagal menyimpan brain (storage tidak tersedia)';
+    info.textContent = 'Gagal menyimpan brain.';
   }
 }
 
@@ -245,7 +245,7 @@ function handleLoadBrain() {
   let info = document.getElementById('brainSavedInfo');
   if (!saved || !saved.brain) {
     if (info) {
-      info.textContent = 'Belum ada brain tersimpan untuk dimuat';
+      info.textContent = 'Belum ada brain tersimpan.';
     }
     return;
   }
@@ -262,7 +262,7 @@ function handleLoadBrain() {
     }
   } catch (error) {
     if (info) {
-      info.textContent = 'Gagal memuat brain: data rusak';
+      info.textContent = 'Gagal memuat brain: data rusak.';
     }
   }
 }
@@ -354,7 +354,7 @@ function updateStressInfo() {
   }
   let targetPipes = Math.floor(GAME_CONFIG.stressTestMaxFrames /
     GAME_CONFIG.pipeInterval);
-  info.textContent = GAME_CONFIG.stressTestSeeds.length + ' unseen seed × ' +
+  info.textContent = GAME_CONFIG.stressTestSeeds.length + ' seed baru × ' +
     formatGAScore(GAME_CONFIG.stressTestMaxFrames) + ' frame (~' + targetPipes +
     ' pipa) · ' + getDifficultyLabel(GAME_CONFIG.difficulty);
 }
@@ -368,8 +368,8 @@ function renderStressResult() {
   if (!stressTestResult) {
     resultEl.innerHTML = '';
     if (statusEl) {
-      statusEl.textContent = 'Belum dijalankan. Uji brain terbaik di ' +
-        GAME_CONFIG.stressTestSeeds.length + ' jalur pipa unseen.';
+      statusEl.textContent = 'Belum diuji. Uji brain terbaik di ' +
+        GAME_CONFIG.stressTestSeeds.length + ' seed baru.';
     }
     return;
   }
@@ -388,19 +388,19 @@ function renderStressResult() {
   }
   resultEl.innerHTML =
     '<div class="stress-summary">' +
-      '<div class="stress-tile"><span>Best</span><strong>' +
+      '<div class="stress-tile"><span>Terbaik</span><strong>' +
         formatGAScore(s.best) + '</strong></div>' +
       '<div class="stress-tile"><span>Median</span><strong>' +
         formatGAScore(s.median) + '</strong></div>' +
       '<div class="stress-tile"><span>P10</span><strong>' +
         formatGAScore(s.p10) + '</strong></div>' +
-      '<div class="stress-tile"><span>Worst</span><strong>' +
+      '<div class="stress-tile"><span>Terburuk</span><strong>' +
         formatGAScore(s.worst) + '</strong></div>' +
       '<div class="stress-tile"><span>Lulus</span><strong>' +
         s.passCount + '/' + s.results.length + '</strong></div>' +
     '</div>' +
     '<details class="stress-details">' +
-      '<summary>Detail per seed (' + s.results.length + ' seed · target ' +
+      '<summary>Detail seed (' + s.results.length + ' · target ' +
         formatGAScore(s.maxFrames) + ' frame)</summary>' +
       '<div class="stress-seed-list">' + rows + '</div>' +
     '</details>';
@@ -415,7 +415,7 @@ function renderStressResult() {
 function handleRunStressTest() {
   let statusEl = document.getElementById('stressStatus');
   if (statusEl) {
-    statusEl.textContent = 'Menjalankan stress test...';
+    statusEl.textContent = 'Menjalankan uji stress...';
   }
   window.setTimeout(runStressTest, 10);
 }
@@ -574,26 +574,24 @@ function updateResearchReport() {
     ('Gen ' + saved.generation + ' · skor ' + formatGAScore(saved.score)) :
     'belum ada';
   setupEl.innerHTML =
-    reportKV('Seed aktif', activeSeed) +
+    reportKV('Seed', activeSeed) +
     reportKV('Populasi', GAME_CONFIG.populationSize + ' burung') +
-    reportKV('Arsitektur NN', GAME_CONFIG.inputNodes + '-' +
+    reportKV('NN', GAME_CONFIG.inputNodes + '-' +
       GAME_CONFIG.hiddenNodes + '-' + GAME_CONFIG.outputNodes) +
-    reportKV('Elitism', Math.round(GAME_CONFIG.elitism * 100) + '%') +
-    reportKV('Mutation rate', (mutationRate * 100).toFixed(1) + '%') +
-    reportKV('Mutation strength', 'σ ' + mutationStrength.toFixed(2)) +
-    reportKV('Stagnasi', stagnationCount + ' gen') +
-    reportKV('Difficulty', getDifficultyLabel(GAME_CONFIG.difficulty) +
-      ' · gap ' + GAME_CONFIG.pipeGap + 'px · speed ' +
-      GAME_CONFIG.pipeSpeed + ' · spawn/' + GAME_CONFIG.pipeInterval +
-      'f · grav ' + GAME_CONFIG.gravity) +
-    reportKV('Generasi aktif', generation + (live ? ' (live)' : '')) +
-    reportKV('Brain tersimpan', savedText);
+    reportKV('Elitisme', Math.round(GAME_CONFIG.elitism * 100) + '%') +
+    reportKV('Laju mutasi', (mutationRate * 100).toFixed(1) + '%') +
+    reportKV('Kekuatan mutasi', 'σ ' + mutationStrength.toFixed(2)) +
+    reportKV('Stagnan', stagnationCount + ' gen') +
+    reportKV('Kesulitan', getDifficultyLabel(GAME_CONFIG.difficulty) +
+      ' · gap ' + GAME_CONFIG.pipeGap + ' · speed ' +
+      GAME_CONFIG.pipeSpeed + ' · spawn/' + GAME_CONFIG.pipeInterval) +
+    reportKV('Generasi', generation + (live ? ' (berjalan)' : '')) +
+    reportKV('Brain', savedText);
 
   // Evaluation panel
   if (!generalizationResult) {
-    evalEl.innerHTML = '<p class="text-muted mb-0">Belum dievaluasi. ' +
-      'Klik <strong>Evaluate Best</strong> atau selesaikan generasi dengan ' +
-      'rekor skor baru.</p>';
+    evalEl.innerHTML = '<p class="text-muted mb-0">Belum diuji. ' +
+      'Klik <strong>Uji Generalisasi</strong> atau pecahkan rekor generasi.</p>';
   } else {
     let g = generalizationResult;
     let badgeClass = g.passCount === g.results.length ?
@@ -611,35 +609,34 @@ function updateResearchReport() {
       '<div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">' +
       '<span class="badge ' + badgeClass + '">' + g.passCount + ' / ' +
       g.results.length + ' lulus</span>' +
-      '<small class="text-muted">Gen ' + g.generation + ' · skor training ' +
+      '<small class="text-muted">Gen ' + g.generation + ' · skor ' +
       formatGAScore(g.trainingScore) + ' · target ' +
       formatGAScore(g.maxFrames) + ' frame</small></div>' +
       rows +
       '<div class="report-eval-summary">Rata-rata ' +
       formatGAScore(g.averageScore) + ' · min ' + formatGAScore(g.minScore) +
-      ' · max ' + formatGAScore(g.maxScore) + '</div>';
+      ' · maks ' + formatGAScore(g.maxScore) + '</div>';
   }
 
   // Findings
   let findings = [];
   findings.push('Generasi selesai: <strong>' + completed.length +
-    '</strong>; generasi aktif: <strong>' + generation + '</strong>' +
-    (live ? ' (live)' : '') + '.');
+    '</strong> · aktif: <strong>' + generation + '</strong>' +
+    (live ? ' (berjalan)' : '') + '.');
   if (bestEntry) {
     let approxPipes = typeof bestEntry.bestPipes === 'number' ?
       bestEntry.bestPipes : Math.floor(bestEntry.best / GAME_CONFIG.pipeInterval);
-    findings.push('Rekor skor: <strong>' + formatGAScore(bestEntry.best) +
-      '</strong> frame pada generasi <strong>' + bestEntry.generation +
-      '</strong> (' + approxPipes + ' pipa).');
+    findings.push('Rekor: <strong>' + formatGAScore(bestEntry.best) +
+      '</strong> frame · Gen <strong>' + bestEntry.generation +
+      '</strong> · ' + approxPipes + ' pipa.');
   } else {
-    findings.push('Belum ada generasi selesai; rekor akan tercatat setelah ' +
-      'generasi pertama berakhir.');
+    findings.push('Belum ada generasi selesai.');
   }
   if (lastCompleted) {
-    findings.push('Generasi terakhir: best <strong>' +
-      formatGAScore(lastCompleted.best) + '</strong>, mean ' +
-      formatGAScore(lastCompleted.mean) + ', median ' +
-      formatGAScore(lastCompleted.median) + ', std ' +
+    findings.push('Terakhir: terbaik <strong>' +
+      formatGAScore(lastCompleted.best) + '</strong> · rata-rata ' +
+      formatGAScore(lastCompleted.mean) + ' · median ' +
+      formatGAScore(lastCompleted.median) + ' · std ' +
       formatGAScore(lastCompleted.std) + '.');
   }
   if (completed.length >= 5) {
@@ -649,77 +646,72 @@ function updateResearchReport() {
       let prev = completed.slice(-10, -5);
       let prevAvg = prev.reduce((sum, d) => sum + d.best, 0) / prev.length;
       let change = prevAvg > 0 ? ((recentAvg - prevAvg) / prevAvg) * 100 : 0;
-      findings.push('Rata-rata best 5 generasi terakhir: <strong>' +
+      findings.push('Rata-rata terbaik 5 gen: <strong>' +
         formatGAScore(recentAvg) + '</strong> (' +
-        (change >= 0 ? '+' : '') + change.toFixed(1) +
-        '% dibanding 5 generasi sebelumnya).');
+        (change >= 0 ? '+' : '') + change.toFixed(1) + '%).');
     } else {
-      findings.push('Rata-rata best 5 generasi terakhir: <strong>' +
+      findings.push('Rata-rata terbaik 5 gen: <strong>' +
         formatGAScore(recentAvg) + '</strong>.');
     }
   }
   if (current) {
-    findings.push('Diversity populasi (jarak genom ke burung terbaik): <strong>' +
+    findings.push('Keragaman: <strong>' +
       (typeof current.diversity === 'number' ? current.diversity.toFixed(3) : '-') +
-      '</strong> → mutasi adaptif ' + (mutationRate * 100).toFixed(1) +
+      '</strong> → mutasi ' + (mutationRate * 100).toFixed(1) +
       '% · σ ' + mutationStrength.toFixed(2) +
-      (stagnationCount > 0 ? ' (stagnan ' + stagnationCount + ' gen)' : '') + '.');
+      (stagnationCount > 0 ? ' · stagnan ' + stagnationCount + ' gen' : '') + '.');
   }
   if (generalizationResult) {
     let g = generalizationResult;
-    findings.push('Uji generalisasi unseen seed: <strong>' + g.passCount + '/' +
-      g.results.length + '</strong> lulus · rata-rata skor ' +
+    findings.push('Generalisasi seed baru: <strong>' + g.passCount + '/' +
+      g.results.length + '</strong> lulus · rata-rata ' +
       formatGAScore(g.averageScore) + ' frame.');
   } else {
-    findings.push('Uji generalisasi unseen seed: belum dijalankan.');
+    findings.push('Generalisasi seed baru: belum diuji.');
   }
   if (stressTestResult) {
     let st = stressTestResult;
-    findings.push('Stress test unseen seed: <strong>' + st.passCount + '/' +
-      st.results.length + '</strong> lulus · best ' + formatGAScore(st.best) +
+    findings.push('Uji stress seed baru: <strong>' + st.passCount + '/' +
+      st.results.length + '</strong> lulus · terbaik ' + formatGAScore(st.best) +
       ' · median ' + formatGAScore(st.median) + ' · p10 ' +
-      formatGAScore(st.p10) + ' · worst ' + formatGAScore(st.worst) + '.');
+      formatGAScore(st.p10) + ' · terburuk ' + formatGAScore(st.worst) + '.');
   } else {
-    findings.push('Stress test unseen seed: belum dijalankan.');
+    findings.push('Uji stress seed baru: belum dijalankan.');
   }
   if (saved) {
-    findings.push('Brain tersimpan: generasi ' + saved.generation +
-      ' dengan skor ' + formatGAScore(saved.score) + ' (seed ' + saved.seed + ').');
+    findings.push('Brain tersimpan: Gen ' + saved.generation +
+      ' · skor ' + formatGAScore(saved.score) + ' · seed ' + saved.seed + '.');
   }
   findingsEl.innerHTML = findings.map((item) => '<li>' + item + '</li>').join('');
 
   // Abstract
   let abstractText = '';
-  let liveBestText = live ? ' Skor terbaik sementara generasi aktif: ' +
+  let liveBestText = live ? ' Terbaik sementara: ' +
     formatGAScore(live.best) + ' frame.' : '';
   if (completed.length === 0) {
-    abstractText = 'Eksperimen baru dimulai dengan seed ' + activeSeed +
-      '. Belum ada generasi yang selesai; generasi ' + generation +
-      ' masih berjalan.' + liveBestText;
+    abstractText = 'Seed ' + activeSeed + ' · belum ada generasi selesai · gen ' +
+      generation + ' berjalan.' + liveBestText;
   } else {
-    abstractText = 'Dengan seed ' + activeSeed +
-      ', algoritma genetik telah menyelesaikan ' + completed.length +
-      ' generasi. Skor terbaik tercatat ' + formatGAScore(recordedBest) +
-      ' frame pada generasi ' + (bestEntry ? bestEntry.generation : '-') +
-      '. Generasi terakhir memiliki rata-rata ' +
-      formatGAScore(lastCompleted.mean) + ', median ' +
-      formatGAScore(lastCompleted.median) + ', dan diversity ' +
+    abstractText = 'Seed ' + activeSeed + ' · ' + completed.length +
+      ' generasi selesai · rekor ' + formatGAScore(recordedBest) +
+      ' frame (Gen ' + (bestEntry ? bestEntry.generation : '-') + '). Terakhir: rata-rata ' +
+      formatGAScore(lastCompleted.mean) + ' · median ' +
+      formatGAScore(lastCompleted.median) + ' · keragaman ' +
       (typeof lastCompleted.diversity === 'number' ?
-        lastCompleted.diversity.toFixed(3) : '-') + '. Mutasi adaptif saat ini ' +
-      (mutationRate * 100).toFixed(1) + '% dengan kekuatan σ ' +
+        lastCompleted.diversity.toFixed(3) : '-') + '. Mutasi ' +
+      (mutationRate * 100).toFixed(1) + '% · σ ' +
       mutationStrength.toFixed(2) + '.' + liveBestText;
     if (generalizationResult) {
-      abstractText += ' Pada uji generalisasi terhadap ' +
-        generalizationResult.results.length + ' unseen pipe seed, ' +
-        generalizationResult.passCount + ' lulus dengan rata-rata skor ' +
+      abstractText += ' Generalisasi ' + generalizationResult.results.length +
+        ' seed: ' + generalizationResult.passCount + ' lulus · rata-rata ' +
         formatGAScore(generalizationResult.averageScore) + ' frame.';
     } else {
-      abstractText += ' Uji generalisasi unseen seed belum dijalankan.';
+      abstractText += ' Generalisasi belum diuji.';
     }
     if (stressTestResult) {
-      abstractText += ' Stress test ' + stressTestResult.results.length +
-        ' unseen seed: ' + stressTestResult.passCount + ' lulus, median ' +
-        formatGAScore(stressTestResult.median) + ' frame, worst ' +
+      abstractText += ' Stress ' + stressTestResult.results.length +
+        ' seed: ' + stressTestResult.passCount + ' lulus · median ' +
+        formatGAScore(stressTestResult.median) + ' · terburuk ' +
         formatGAScore(stressTestResult.worst) + ' frame.';
     }
   }
@@ -739,90 +731,90 @@ function exportResearchReportMarkdown() {
     }
   }
   let lines = [];
-  lines.push('# Research Report — Flappy Horse Neuroevolution');
+  lines.push('# Laporan Riset — Flappy Horse');
   lines.push('');
-  lines.push('- Generated: ' + new Date().toISOString());
-  lines.push('- Active seed: ' + activeSeed);
-  lines.push('- Generations completed: ' + completed.length);
-  lines.push('- Current generation: ' + generation);
-  lines.push('- Recorded best score: ' + recordedBest +
-    (bestEntry ? ' (generation ' + bestEntry.generation + ')' : ''));
+  lines.push('- Dibuat: ' + new Date().toISOString());
+  lines.push('- Seed: ' + activeSeed);
+  lines.push('- Generasi selesai: ' + completed.length);
+  lines.push('- Generasi aktif: ' + generation);
+  lines.push('- Rekor: ' + recordedBest +
+    (bestEntry ? ' (Gen ' + bestEntry.generation + ')' : ''));
   lines.push('');
-  lines.push('## Abstract');
+  lines.push('## Abstrak');
   lines.push('');
   let abstractEl = document.getElementById('reportAbstract');
   lines.push(abstractEl ? abstractEl.textContent : '');
   lines.push('');
   lines.push('## Setup');
   lines.push('');
-  lines.push('| Parameter | Value |');
+  lines.push('| Parameter | Nilai |');
   lines.push('|---|---|');
-  lines.push('| Population | ' + GAME_CONFIG.populationSize + ' |');
-  lines.push('| Neural network | ' + GAME_CONFIG.inputNodes + '-' +
+  lines.push('| Populasi | ' + GAME_CONFIG.populationSize + ' |');
+  lines.push('| NN | ' + GAME_CONFIG.inputNodes + '-' +
     GAME_CONFIG.hiddenNodes + '-' + GAME_CONFIG.outputNodes + ' |');
-  lines.push('| Difficulty | ' + getDifficultyLabel(GAME_CONFIG.difficulty) + ' |');
-  lines.push('| Elitism | ' + Math.round(GAME_CONFIG.elitism * 100) + '% |');
-  lines.push('| Mutation rate (current) | ' +
-    (mutationRate * 100).toFixed(1) + '% (adaptive) |');
-  lines.push('| Mutation strength (current) | σ ' +
-    mutationStrength.toFixed(2) + ' (adaptive) |');
-  lines.push('| Pipe gap | ' + GAME_CONFIG.pipeGap + ' |');
-  lines.push('| Pipe speed | ' + GAME_CONFIG.pipeSpeed + ' |');
-  lines.push('| Pipe interval | ' + GAME_CONFIG.pipeInterval + ' frames |');
-  lines.push('| Gravity | ' + GAME_CONFIG.gravity + ' |');
+  lines.push('| Kesulitan | ' + getDifficultyLabel(GAME_CONFIG.difficulty) + ' |');
+  lines.push('| Elitisme | ' + Math.round(GAME_CONFIG.elitism * 100) + '% |');
+  lines.push('| Laju mutasi | ' +
+    (mutationRate * 100).toFixed(1) + '% (adaptif) |');
+  lines.push('| Kekuatan mutasi | σ ' +
+    mutationStrength.toFixed(2) + ' (adaptif) |');
+  lines.push('| Gap pipa | ' + GAME_CONFIG.pipeGap + ' |');
+  lines.push('| Kecepatan pipa | ' + GAME_CONFIG.pipeSpeed + ' |');
+  lines.push('| Interval pipa | ' + GAME_CONFIG.pipeInterval + ' frame |');
+  lines.push('| Gravitasi | ' + GAME_CONFIG.gravity + ' |');
   lines.push('');
-  lines.push('## Generalization test (unseen pipe seeds)');
+  lines.push('## Uji Generalisasi (seed baru)');
   lines.push('');
   if (generalizationResult) {
     let g = generalizationResult;
-    lines.push('Evaluated generation ' + g.generation + ' (training score ' +
-      formatGAScore(g.trainingScore) + '), target ' + g.maxFrames + ' frames.');
+    lines.push('Gen ' + g.generation + ' · skor ' +
+      formatGAScore(g.trainingScore) + ' · target ' + g.maxFrames + ' frame.');
     lines.push('');
-    lines.push('| Seed | Score | Passed |');
+    lines.push('| Seed | Skor | Lulus |');
     lines.push('|---|---|---|');
     for (let i = 0; i < g.results.length; i++) {
       let r = g.results[i];
       lines.push('| ' + r.seed + ' | ' + r.score + ' | ' +
-        (r.passed ? 'YES' : 'NO') + ' |');
+        (r.passed ? 'YA' : 'TIDAK') + ' |');
     }
     lines.push('');
-    lines.push('Passed: ' + g.passCount + '/' + g.results.length +
-      ' · average ' + formatGAScore(g.averageScore) +
+    lines.push('Lulus: ' + g.passCount + '/' + g.results.length +
+      ' · rata-rata ' + formatGAScore(g.averageScore) +
       ' · min ' + formatGAScore(g.minScore) +
-      ' · max ' + formatGAScore(g.maxScore));
+      ' · maks ' + formatGAScore(g.maxScore));
   } else {
-    lines.push('Not evaluated yet.');
+    lines.push('Belum diuji.');
   }
   lines.push('');
-  lines.push('## Stress test (unseen pipe seeds)');
+  lines.push('## Uji Stress (seed baru)');
   lines.push('');
   if (stressTestResult) {
     let st = stressTestResult;
-    lines.push('Evaluated generation ' + st.generation + ' on ' +
-      getDifficultyLabel(st.difficulty) + ', target ' + st.maxFrames +
-      ' frames (~' + st.targetPipes + ' pipes).');
+    lines.push('Gen ' + st.generation + ' · ' +
+      getDifficultyLabel(st.difficulty) + ' · target ' + st.maxFrames +
+      ' frame (~' + st.targetPipes + ' pipa).');
     lines.push('');
-    lines.push('| Seed | Score | Pipes | Passed |');
+    lines.push('| Seed | Skor | Pipa | Lulus |');
     lines.push('|---|---|---|---|');
     for (let i = 0; i < st.results.length; i++) {
       let r = st.results[i];
       lines.push('| ' + r.seed + ' | ' + r.score + ' | ' + r.pipes + ' | ' +
-        (r.passed ? 'YES' : 'NO') + ' |');
+        (r.passed ? 'YA' : 'TIDAK') + ' |');
     }
     lines.push('');
-    lines.push('Passed: ' + st.passCount + '/' + st.results.length +
-      ' · best ' + formatGAScore(st.best) +
+    lines.push('Lulus: ' + st.passCount + '/' + st.results.length +
+      ' · terbaik ' + formatGAScore(st.best) +
       ' · median ' + formatGAScore(st.median) +
       ' · p10 ' + formatGAScore(st.p10) +
-      ' · worst ' + formatGAScore(st.worst) +
-      ' · average ' + formatGAScore(st.averageScore));
+      ' · terburuk ' + formatGAScore(st.worst) +
+      ' · rata-rata ' + formatGAScore(st.averageScore));
   } else {
-    lines.push('Not run yet.');
+    lines.push('Belum dijalankan.');
   }
   lines.push('');
-  lines.push('## Generation history');
+  lines.push('## Riwayat Generasi');
   lines.push('');
-  lines.push('| Gen | Best | Mean | Median | Std | Diversity | Alive | Frames | Completed |');
+  lines.push('| Gen | Terbaik | Rata-rata | Median | Std | Keragaman | Hidup | Frame | Selesai |');
   lines.push('|---|---|---|---|---|---|---|---|---|');
   for (let i = 0; i < gaHistory.length; i++) {
     let d = gaHistory[i];
@@ -831,7 +823,7 @@ function exportResearchReportMarkdown() {
       d.std.toFixed(2) + ' | ' +
       (typeof d.diversity === 'number' ? d.diversity.toFixed(4) : '') + ' | ' +
       d.alive + '/' + d.population + ' | ' + d.frames + ' | ' +
-      (d.completed ? 'yes' : 'no (live)') + ' |');
+      (d.completed ? 'ya' : 'tidak (berjalan)') + ' |');
   }
   lines.push('');
 

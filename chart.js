@@ -212,7 +212,7 @@ function renderGAChart() {
     gaCtx.fillStyle = GA_COLORS.text;
     gaCtx.textAlign = 'center';
     gaCtx.textBaseline = 'middle';
-    gaCtx.fillText('Waiting for the first generation...', cssW / 2, cssH / 2);
+    gaCtx.fillText('Menunggu generasi pertama...', cssW / 2, cssH / 2);
     renderGADiversityChart();
     return;
   }
@@ -266,7 +266,7 @@ function renderGAChart() {
   gaCtx.textBaseline = 'middle';
   gaCtx.fillStyle = GA_COLORS.text;
   gaCtx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  gaCtx.fillText('SCORE (FRAMES SURVIVED)', 0, 0);
+  gaCtx.fillText('SKOR (FRAME BERTAHAN)', 0, 0);
   gaCtx.restore();
   gaCtx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
@@ -306,7 +306,7 @@ function renderGAChart() {
     let index = tickIndices[i];
     let label = 'Gen ' + gaHistory[index].generation;
     if (index === n - 1 && hasLive) {
-      label += ' (live)';
+      label += ' (berjalan)';
     }
     gaCtx.textAlign = 'center';
     let labelX = xPositions[index];
@@ -380,7 +380,7 @@ function renderGAChart() {
     labelY = allTimeY + 15;
     gaCtx.textBaseline = 'top';
   }
-  gaCtx.fillText('All-time best: ' + formatGAScore(allTimeBest),
+  gaCtx.fillText('Rekor: ' + formatGAScore(allTimeBest),
     pad.left + plotW - 6, labelY);
   gaCtx.restore();
   gaCtx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -516,7 +516,7 @@ function renderGADiversityChart() {
     ctx.fillStyle = GA_COLORS.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Diversity will appear here...', cssW / 2, cssH / 2);
+    ctx.fillText('Keragaman akan muncul...', cssW / 2, cssH / 2);
     return;
   }
 
@@ -662,20 +662,20 @@ function showGATooltip(index) {
   let d = gaHistory[index];
   let point = gaLayout.points[index];
   let status = d.completed ?
-    'Completed' : '<span style="color:#ffd479">In progress</span>';
+    'Selesai' : '<span style="color:#ffd479">Berjalan</span>';
   gaTooltip.innerHTML =
     '<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:4px">' +
-    '<strong>Generation ' + d.generation + '</strong><span>' + status + '</span></div>' +
-    gaTooltipRow(GA_COLORS.best, 'Best', formatGAScore(d.best)) +
-    gaTooltipRow(GA_COLORS.mean, 'Mean', formatGAScore(d.mean)) +
+    '<strong>Generasi ' + d.generation + '</strong><span>' + status + '</span></div>' +
+    gaTooltipRow(GA_COLORS.best, 'Terbaik', formatGAScore(d.best)) +
+    gaTooltipRow(GA_COLORS.mean, 'Rata-rata', formatGAScore(d.mean)) +
     gaTooltipRow(GA_COLORS.median, 'Median', formatGAScore(d.median)) +
-    gaTooltipRow(GA_COLORS.diversity, 'Diversity',
+    gaTooltipRow(GA_COLORS.diversity, 'Keragaman',
       typeof d.diversity === 'number' ? d.diversity.toFixed(3) : '-') +
-    gaTooltipRow('#aab4c0', 'Pipes (best)', formatGAScore(d.bestPipes || 0)) +
-    gaTooltipRow('#aab4c0', 'Range', formatGAScore(d.min) + ' - ' + formatGAScore(d.max)) +
-    gaTooltipRow('#aab4c0', 'Std dev', formatGAScore(d.std)) +
-    gaTooltipRow('#aab4c0', 'Alive', d.alive + ' / ' + d.population) +
-    gaTooltipRow('#aab4c0', 'Frames', formatGAScore(d.frames));
+    gaTooltipRow('#aab4c0', 'Pipa (terbaik)', formatGAScore(d.bestPipes || 0)) +
+    gaTooltipRow('#aab4c0', 'Rentang', formatGAScore(d.min) + ' - ' + formatGAScore(d.max)) +
+    gaTooltipRow('#aab4c0', 'Std', formatGAScore(d.std)) +
+    gaTooltipRow('#aab4c0', 'Hidup', d.alive + ' / ' + d.population) +
+    gaTooltipRow('#aab4c0', 'Frame', formatGAScore(d.frames));
   gaTooltip.style.display = 'block';
   let half = (gaTooltip.offsetWidth || 180) / 2;
   let left = Math.min(Math.max(point.x, half + 4), gaLayout.cssW - half - 4);

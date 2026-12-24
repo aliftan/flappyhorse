@@ -86,7 +86,7 @@ function setup() {
     activeBirds[i] = bird;
     allBirds[i] = bird;
   }
-  updateGAStatus('Training - Generation ' + generation, 'training');
+  updateGAStatus('Latih · Gen ' + generation, 'training');
   updateMutationDisplay();
   updateResearchReport();
 }
@@ -110,9 +110,9 @@ function toggleState1() {
     runBest = true;
     runBestBird = new Bird(sourceBird.brain, false);
     resetGame();
-    runBestButton.html('Continue Training');
-    modeTitleSpan.html('Testing!');
-    updateGAStatus('Testing best bird (not recorded)', 'testing');
+    runBestButton.html('Lanjut Latih');
+    modeTitleSpan.html('Mode Uji');
+    updateGAStatus('Uji terbaik · tidak dicatat', 'testing');
   } else {
     runBest = false;
     runBestBird = null;
@@ -126,9 +126,9 @@ function toggleState1() {
     } else {
       resetGame();
     }
-    runBestButton.html('Run Best');
-    modeTitleSpan.html('Training!');
-    updateGAStatus('Training - Generation ' + generation, 'training');
+    runBestButton.html('Uji Terbaik');
+    modeTitleSpan.html('Mode Latih');
+    updateGAStatus('Latih · Gen ' + generation, 'training');
   }
   updateResearchReport();
 }
@@ -139,10 +139,10 @@ function toggleState2() {
   // Freeze/resume the simulation exactly where it left off
   if (runStop) {
     noLoop();
-    runStopButton.html('Restart');
+    runStopButton.html('Lanjut');
   } else {
     loop();
-    runStopButton.html('Stop Game');
+    runStopButton.html('Jeda');
   }
 }
 
@@ -267,13 +267,13 @@ function draw() {
     liveChartTick += 1;
     if (liveChartTick === 1 || liveChartTick % 5 === 0) {
       updateGALiveGeneration(computeGenerationStats(false));
-      updateGAStatus('Training - Generation ' + generation + ' (live)', 'training');
+      updateGAStatus('Latih · Gen ' + generation + ' (berjalan)', 'training');
     }
     if (liveChartTick === 1 || liveChartTick % 30 === 0) {
       updateResearchReport();
     }
   } else {
-    updateGAStatus('Testing best bird (not recorded)', 'testing');
+    updateGAStatus('Uji terbaik · tidak dicatat', 'testing');
   }
 
   // Draw everything!

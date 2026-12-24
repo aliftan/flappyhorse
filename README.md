@@ -106,6 +106,6 @@ graphics/         Sprite source images incl. custom pegasus.svg
 - Fully client-side; no backend or automated test suite.
 - Chart history and report stats live in memory and reset on reload; only the
   saved brain persists in `localStorage`.
-- UI text mixes Indonesian and English.
+- UI copy is in Indonesian (technical terms like Seed, Brain, CSV, NN kept).
 - `package.json` still has original upstream metadata and an optional ESLint
   script.

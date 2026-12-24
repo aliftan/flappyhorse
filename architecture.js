@@ -9,25 +9,25 @@ function getNNArchitectureSource() {
   let biasO = c.outputNodes;
   let lines = [
     'flowchart TB',
-    '  subgraph INPUT["INPUT LAYER · ' + c.inputNodes + ' SENSORS"]',
+    '  subgraph INPUT["INPUT · ' + c.inputNodes + ' SENSOR"]',
     '    direction LR',
-    '    I0["x1 · jarak ke pipa<br/>(closest.x - bird.x) / width"]',
-    '    I1["x2 · tepi atas celah<br/>gapTop / height"]',
-    '    I2["x3 · tepi bawah celah<br/>gapBottom / height"]',
-    '    I3["x4 · posisi burung<br/>bird.y / height"]',
+    '    I0["x1 · jarak pipa<br/>(closest.x - bird.x) / width"]',
+    '    I1["x2 · tepi atas<br/>gapTop / height"]',
+    '    I2["x3 · tepi bawah<br/>gapBottom / height"]',
+    '    I3["x4 · posisi y<br/>bird.y / height"]',
     '    I4["x5 · kecepatan<br/>velocity / 12"]',
-    '    I5["x6 · offset ke tengah celah<br/>(bird.y - gapCenter) / (height/2)"]',
+    '    I5["x6 · offset tengah<br/>(bird.y - gapCenter) / (height/2)"]',
     '  end',
-    '  H["HIDDEN LAYER<br/>' + c.hiddenNodes + ' neuron · sigmoid<br/>' +
-      weightIh + ' bobot input→hidden + ' + biasH + ' bias"]',
-    '  subgraph OUTPUT["OUTPUT LAYER · ' + c.outputNodes + ' NEURONS"]',
+    '  H["HIDDEN · ' + c.hiddenNodes + ' neuron · sigmoid<br/>' +
+      weightIh + ' bobot + ' + biasH + ' bias"]',
+    '  subgraph OUTPUT["OUTPUT · ' + c.outputNodes + ' NEURON"]',
     '    direction LR',
-    '    O0["action[0]<br/>tidak flap"]',
-    '    O1["action[1]<br/>flap / naik"]',
+    '    O0["action[0]<br/>diam"]',
+    '    O1["action[1]<br/>flap"]',
     '  end',
-    '  DEC{"argmax?<br/>action[1] &gt; action[0]"}',
+    '  DEC{"action[1] &gt; action[0]?"}',
     '  FLAP["FLAP<br/>velocity += lift (' + c.lift + ')"]',
-    '  FALL["GLIDE<br/>velocity += gravity (' + c.gravity + ')"]',
+    '  FALL["MELUNCUR<br/>velocity += gravity (' + c.gravity + ')"]',
     '  I0 --> H',
     '  I1 --> H',
     '  I2 --> H',
@@ -73,23 +73,21 @@ function initNNArchitecture() {
   if (badge) {
     badge.textContent = GAME_CONFIG.inputNodes + ' → ' +
       GAME_CONFIG.hiddenNodes + ' → ' + GAME_CONFIG.outputNodes + ' · ' +
-      info.totalParams + ' parameter';
+      info.totalParams + ' param';
   }
   let breakdown = document.getElementById('nnBreakdown');
   if (breakdown) {
     breakdown.innerHTML =
       '<div class="nn-note"><strong>Input (' + GAME_CONFIG.inputNodes + ')</strong><br>' +
-      '6 fitur sensor: jarak pipa, tepi atas &amp; bawah celah, posisi y burung, ' +
-      'kecepatan, dan offset dari titik tengah celah.</div>' +
+      'Jarak pipa, tepi celah, posisi y, kecepatan, offset tengah.</div>' +
       '<div class="nn-note"><strong>Hidden (' + GAME_CONFIG.hiddenNodes + ')</strong><br>' +
-      'Aktivasi sigmoid · ' + info.weightIh + ' bobot + ' + info.biasH +
-      ' bias · menghasilkan representasi internal dari kondisi permainan.</div>' +
+      'Sigmoid · ' + info.weightIh + ' bobot + ' + info.biasH + ' bias.</div>' +
       '<div class="nn-note"><strong>Output (' + GAME_CONFIG.outputNodes + ')</strong><br>' +
-      'Aktivasi sigmoid · ' + info.weightHo + ' bobot + ' + info.biasO +
-      ' bias · keputusan flap jika <code>action[1] &gt; action[0]</code>.</div>';
+      'Sigmoid · ' + info.weightHo + ' bobot + ' + info.biasO +
+      ' bias · flap jika <code>action[1] &gt; action[0]</code>.</div>';
   }
   if (typeof mermaid === 'undefined') {
-    container.textContent = 'Mermaid.js gagal dimuat dari libraries/mermaid.min.js';
+    container.textContent = 'Mermaid gagal dimuat.';
     return;
   }
   try {
@@ -118,10 +116,10 @@ function initNNArchitecture() {
       container.innerHTML = result.svg;
     }).catch((error) => {
       console.error('Mermaid render error', error);
-      container.textContent = 'Gagal merender diagram arsitektur NN.';
+      container.textContent = 'Gagal merender diagram NN.';
     });
   } catch (error) {
     console.error('Mermaid init error', error);
-    container.textContent = 'Gagal memuat diagram arsitektur NN.';
+    container.textContent = 'Gagal memuat diagram NN.';
   }
 }

@@ -21,9 +21,9 @@ const GAME_CONFIG = {
   difficulty: 'hard',
   difficultyPresets: {
     normal: { label: 'Normal', pipeGap: 120, pipeSpeed: 5.5, pipeInterval: 80 },
-    hard: { label: 'Hard', pipeGap: 95, pipeSpeed: 6.5, pipeInterval: 70 },
-    extreme: { label: 'Extreme', pipeGap: 82, pipeSpeed: 8, pipeInterval: 58 },
-    extremePlus: { label: 'Extreme+', pipeGap: 78, pipeSpeed: 8.5, pipeInterval: 55 }
+    hard: { label: 'Sulit', pipeGap: 95, pipeSpeed: 6.5, pipeInterval: 70 },
+    extreme: { label: 'Ekstrem', pipeGap: 82, pipeSpeed: 8, pipeInterval: 58 },
+    extremePlus: { label: 'Ekstrem+', pipeGap: 78, pipeSpeed: 8.5, pipeInterval: 55 }
   },
   evaluationSeeds: [9001, 9002, 9003, 9004, 9005],
   evaluationMaxFrames: 8000,

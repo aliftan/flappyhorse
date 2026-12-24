@@ -845,41 +845,41 @@
     </section>
 
     <div class="dashboard">
-      <section class="card control-card" aria-label="Simulation controls">
+      <section class="card control-card" aria-label="Kontrol simulasi">
         <div class="card-header">
           <div class="mode-wrap">
             <span class="status-dot" aria-hidden="true"></span>
-            <h5 id="mode">Now Training</h5>
+            <h5 id="mode">Mode Latih</h5>
           </div>
           <span id="fps" class="badge badge-dark">-- fps</span>
         </div>
         <div class="card-body control-body">
           <form class="speed-block" onsubmit="return false">
             <div class="speed-head">
-              <label for="speedSlider">Speed</label>
+              <label for="speedSlider">Kecepatan</label>
               <span id="speed" class="badge badge-warning">1</span>
             </div>
             <input id="speedSlider" type="range" class="custom-range" min="1" max="20" value="1">
-            <p class="hint">Extreme mode: up to 20x simulation speed, target 60 FPS.</p>
+            <p class="hint">Simulasi hingga 20×, target 60 FPS.</p>
           </form>
 
           <div class="score-grid">
             <div class="score-tile score-high">
-              <span class="score-label">High score</span>
+              <span class="score-label">Skor</span>
               <span class="score-value"><span id="hs" class="badge badge-danger">0</span></span>
             </div>
             <div class="score-tile score-pipes">
-              <span class="score-label">Pipes passed</span>
+              <span class="score-label">Pipa</span>
               <span class="score-value"><span id="nm" class="badge badge-info">0</span></span>
             </div>
             <div class="score-tile score-alltime">
-              <span class="score-label">All time high score</span>
+              <span class="score-label">Rekor</span>
               <span class="score-value"><span id="ahs" class="badge badge-success">0</span></span>
             </div>
           </div>
 
           <div class="mutation-block">
-            <div class="section-label">Adaptive mutation</div>
+            <div class="section-label">Mutasi adaptif</div>
             <div class="chip-row">
               <span id="mutRate" class="stat-chip">10.0%</span>
               <span id="mutStrength" class="stat-chip">σ 0.50</span>
@@ -888,35 +888,35 @@
           </div>
 
           <div class="action-row">
-            <button type="button" id="best" class="btn btn-primary btn-lg">Run Best</button>
-            <button type="button" id="stop" class="btn btn-danger btn-lg">Stop Game</button>
+            <button type="button" id="best" class="btn btn-primary btn-lg">Uji Terbaik</button>
+            <button type="button" id="stop" class="btn btn-danger btn-lg">Jeda</button>
           </div>
         </div>
       </section>
 
-      <section class="card ga-card" id="ga-card" aria-label="Genetic algorithm metrics">
+      <section class="card ga-card" id="ga-card" aria-label="Metrik algoritma genetika">
         <div class="card-header">
           <div class="ga-header-title">
-            <h5>Genetic Algorithm Curve</h5>
-            <span id="gaStatus" class="badge ga-status ga-status-training">Training</span>
+            <h5>Kurva Algoritma Genetika</h5>
+            <span id="gaStatus" class="badge ga-status ga-status-training">Latih</span>
           </div>
           <div class="ga-header-actions">
-            <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary">Export CSV</button>
-            <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary">Reset Chart</button>
+            <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary">Ekspor CSV</button>
+            <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary">Reset Grafik</button>
           </div>
         </div>
         <div class="card-body">
           <div class="stats-grid">
             <div class="ga-stat">
-              <div class="ga-stat-label">Generation</div>
+              <div class="ga-stat-label">Generasi</div>
               <div class="ga-stat-value" id="statGen">-</div>
             </div>
             <div class="ga-stat">
-              <div class="ga-stat-label">Best</div>
+              <div class="ga-stat-label">Terbaik</div>
               <div class="ga-stat-value" id="statBest">-</div>
             </div>
             <div class="ga-stat">
-              <div class="ga-stat-label">Mean</div>
+              <div class="ga-stat-label">Rata-rata</div>
               <div class="ga-stat-value" id="statMean">-</div>
             </div>
             <div class="ga-stat">
@@ -924,7 +924,7 @@
               <div class="ga-stat-value" id="statMedian">-</div>
             </div>
             <div class="ga-stat">
-              <div class="ga-stat-label">All-time best</div>
+              <div class="ga-stat-label">Rekor</div>
               <div class="ga-stat-value" id="statAllTime">-</div>
             </div>
           </div>
@@ -935,16 +935,16 @@
           </div>
 
           <div class="ga-legend mt-3">
-            <span><i class="ga-swatch" style="background: #2f7df6"></i>Best score</span>
-            <span><i class="ga-swatch" style="background: #f08a24"></i>Mean</span>
+            <span><i class="ga-swatch" style="background: #2f7df6"></i>Terbaik</span>
+            <span><i class="ga-swatch" style="background: #f08a24"></i>Rata-rata</span>
             <span><i class="ga-swatch" style="background: #22a06b"></i>Median</span>
-            <span><i class="ga-swatch ga-swatch-dash"></i>All-time best</span>
-            <span><i class="ga-swatch ga-swatch-band"></i>Min-max range</span>
-            <span><i class="ga-swatch ga-swatch-live"></i>In progress (live)</span>
+            <span><i class="ga-swatch ga-swatch-dash"></i>Rekor</span>
+            <span><i class="ga-swatch ga-swatch-band"></i>Rentang</span>
+            <span><i class="ga-swatch ga-swatch-live"></i>Berjalan</span>
           </div>
 
           <div class="ga-mini-head">
-            <span>Population diversity (mean genome distance to best)</span>
+            <span>Keragaman populasi (jarak genom ke terbaik)</span>
             <span class="ga-mini-value" id="statDiversity">-</span>
           </div>
           <div class="ga-diversity-wrap">
@@ -952,37 +952,35 @@
           </div>
 
           <p class="helper-note">
-            Scores are raw frames survived per generation (population 100). No score or generation cap:
-            a generation ends only when every bird crashes, and the current generation is plotted live
-            as a dashed line. Mutation adapts automatically based on stagnation; mode "Run Best" is
-            testing and is not recorded.
+            Skor = frame bertahan (populasi 100). Generasi selesai saat semua burung jatuh.
+            Garis putus-putus = generasi berjalan. Mode Uji tidak dicatat.
           </p>
         </div>
       </section>
 
       <div class="bottom-grid">
-      <section class="card nn-card" id="nn-card" aria-label="Neural network architecture">
+      <section class="card nn-card" id="nn-card" aria-label="Arsitektur NN">
         <div class="card-header">
           <div class="ga-header-title">
-            <h5>Neural Network Architecture</h5>
+            <h5>Arsitektur NN</h5>
             <span id="nnParams" class="badge ga-status ga-status-training">6 → 12 → 2</span>
           </div>
-          <small class="text-muted">Diagram dirender dengan Mermaid.js dari konfigurasi aktif</small>
+          <small class="text-muted">Diagram Mermaid dari konfigurasi aktif.</small>
         </div>
         <div class="card-body">
-          <div id="nnArchitecture" class="nn-diagram">Memuat diagram arsitektur...</div>
+          <div id="nnArchitecture" class="nn-diagram">Memuat diagram...</div>
           <div id="nnBreakdown" class="mt-3"></div>
         </div>
       </section>
 
-      <section class="card report-card" id="report-card" aria-label="Research report">
+      <section class="card report-card" id="report-card" aria-label="Laporan riset">
         <div class="card-header">
           <div class="ga-header-title">
-            <h5>Research Report</h5>
-            <span id="reportBadge" class="badge ga-status ga-status-training">Auto-generated</span>
+            <h5>Laporan Riset</h5>
+            <span id="reportBadge" class="badge ga-status ga-status-training">Otomatis</span>
           </div>
           <div class="ga-header-actions">
-            <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary">Download Report (.md)</button>
+            <button type="button" id="exportReport" class="btn btn-sm btn-outline-primary">Unduh Laporan (.md)</button>
           </div>
         </div>
         <div class="card-body">
@@ -992,44 +990,44 @@
               <input id="seedInput" type="number" min="1" step="1" value="12345" class="form-control form-control-sm">
             </div>
             <div class="exp-field">
-              <label for="difficultySelect">Difficulty</label>
+              <label for="difficultySelect">Kesulitan</label>
               <select id="difficultySelect" class="form-control form-control-sm">
                 <option value="normal">Normal</option>
-                <option value="hard" selected>Hard</option>
-                <option value="extreme">Extreme</option>
-                <option value="extremePlus">Extreme+</option>
+                <option value="hard" selected>Sulit</option>
+                <option value="extreme">Ekstrem</option>
+                <option value="extremePlus">Ekstrem+</option>
               </select>
             </div>
-            <button type="button" id="applySeed" class="btn btn-sm btn-primary">Apply Seed &amp; Restart</button>
-            <span class="exp-active">Active seed: <span id="activeSeed" class="badge badge-primary">12345</span></span>
+            <button type="button" id="applySeed" class="btn btn-sm btn-primary">Terapkan &amp; Mulai Ulang</button>
+            <span class="exp-active">Seed aktif: <span id="activeSeed" class="badge badge-primary">12345</span></span>
             <span class="exp-sep" aria-hidden="true"></span>
-            <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success">Save Brain</button>
-            <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success">Load Brain</button>
-            <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info">Evaluate Best</button>
+            <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success">Simpan Brain</button>
+            <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success">Muat Brain</button>
+            <button type="button" id="evaluateBest" class="btn btn-sm btn-outline-info">Uji Generalisasi</button>
           </div>
           <small id="brainSavedInfo" class="text-muted d-block mb-3">Belum ada brain tersimpan</small>
 
           <div class="stress-bar">
             <div>
-              <div class="section-label" style="margin-bottom: 2px">Stress Test</div>
+              <div class="section-label" style="margin-bottom: 2px">Uji Stress</div>
               <div id="stressInfo" class="stress-info"></div>
             </div>
-            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info">Run Stress Test</button>
+            <button type="button" id="runStressTest" class="btn btn-sm btn-outline-info">Jalankan Uji Stress</button>
           </div>
           <div id="stressStatus" class="stress-status"></div>
           <div id="stressResult"></div>
 
           <div class="report-grid">
             <div>
-              <h6 class="report-h">Abstract</h6>
+              <h6 class="report-h">Abstrak</h6>
               <p id="reportAbstract" class="report-text"></p>
-              <h6 class="report-h">Temuan Utama</h6>
+              <h6 class="report-h">Temuan</h6>
               <ul id="reportFindings" class="report-list"></ul>
             </div>
             <div>
-              <h6 class="report-h">Uji Generalisasi (unseen pipe seeds)</h6>
+              <h6 class="report-h">Uji Generalisasi (seed baru)</h6>
               <div id="reportEval" class="report-panel"></div>
-              <h6 class="report-h mt-3">Setup Eksperimen</h6>
+              <h6 class="report-h mt-3">Setup</h6>
               <div id="reportSetup" class="report-panel"></div>
             </div>
           </div>
