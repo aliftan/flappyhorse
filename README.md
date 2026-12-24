@@ -41,6 +41,14 @@ from `file://`.
   tables, plus Markdown and CSV export from the advanced panel.
 - **Architecture diagram**: Mermaid.js diagram generated from the active config.
 
+## Usage
+
+1. Training starts automatically; adjust **Kecepatan** or click **Jeda**.
+2. Click **Test** to run all evaluations automatically: 5-seed generalization,
+   then 20-seed stress test, with live progress.
+3. Results appear in **Laporan Riset**. Open **Pengaturan & Ekspor** for seed,
+   difficulty, restart, loading the saved brain, CSV export, and Markdown report.
+
 ## How it works
 
 Each bird senses six inputs: distance to the closest pipe, top/bottom gap edges,
@@ -49,11 +57,12 @@ two outputs choose glide or flap (`action[1] > action[0]`).
 
 Scores are simulation frames survived (about 70 frames ≈ 1 pipe). Pipes passed
 are tracked per bird by ID. The verified all-time record only updates when a
-completed generation sets a new best; Run Best testing is never recorded.
+completed generation sets a new best, and the best brain is auto-saved at that
+point.
 
-When a new record is set, the best brain is auto-saved and tested on unseen pipe
-seeds using a local seeded RNG that does not touch training state. A seed passes
-when the bird survives the full frame target.
+The **Test** button evaluates the current best brain headlessly using a local
+seeded RNG (training state is untouched). A seed passes when the bird survives
+the full frame target.
 
 ## Quick metric guide
 
@@ -76,7 +85,7 @@ when the bird survives the full frame target.
 | Population / network | `100` birds, `6 → 12 → 2` |
 | Elitism | `0.1` |
 | Mutation rate / strength | `0.05–0.35` (start `0.1`) / `0.25–0.9` (start `0.5`) |
-| Difficulty presets (gap / speed / interval) | Normal `120/5.5/80`, Hard `95/6.5/70`, Extreme `82/8/58`, Extreme+ `78/8.5/55` |
+| Difficulty presets (gap / speed / interval) | Normal `120/5.5/80`, Sulit `95/6.5/70`, Ekstrem `82/8/58`, Ekstrem+ `78/8.5/55` |
 | Pipe width | `80` |
 | Gravity / lift | `0.9` / `-12` |
 | Generalization eval | seeds `9001–9005`, `8000` frames |
