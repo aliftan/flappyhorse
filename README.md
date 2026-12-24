@@ -32,10 +32,11 @@ from `file://`.
 - **Controls**: 1×–20× speed, FPS badge, Run Best / Continue Training (paused
   training state is preserved), Stop / Restart, and difficulty presets.
 - **Difficulty presets**: Normal, Hard (default), Extreme, Extreme+.
-- **Reproducible experiments**: deterministic seeds, brain save/load via
-  `localStorage` (including difficulty), and restart from the UI.
+- **Reproducible experiments**: deterministic seeds, auto-save of the best brain
+  on a new record via `localStorage`, load/restart from the UI.
 - **Evaluation**: unseen-seed generalization test (5 seeds × 8,000 frames) and a
-  stress test (20 seeds × 20,000 frames) with best/median/p10/worst/pass stats.
+  non-blocking stress test (20 seeds × 20,000 frames) with
+  best/median/p10/worst/pass stats.
 - **Research report**: auto-generated abstract, findings, setup, evaluation
   tables, Markdown export, and CSV export of generation history.
 - **Architecture diagram**: Mermaid.js diagram generated from the active config.

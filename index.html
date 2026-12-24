@@ -504,6 +504,11 @@
       box-shadow: 0 0 0 3px rgba(47, 111, 237, .25);
     }
 
+    .btn:disabled {
+      opacity: .6;
+      cursor: progress;
+    }
+
     /* ---------- Chart card ---------- */
     .ga-header-actions {
       display: flex;
@@ -990,7 +995,7 @@
               <span class="step-num">3</span>
               <div>
                 <strong>Uji &amp; simpan</strong>
-                <p><b>Uji Generalisasi</b> / <b>Uji Stress</b> cek jalur baru. <b>Simpan Brain</b> simpan juara.</p>
+                <p>Brain juara tersimpan otomatis saat rekor. <b>Uji Generalisasi</b> / <b>Uji Stress</b> cek jalur baru.</p>
               </div>
             </div>
             <div class="guide-step">
@@ -1062,7 +1067,6 @@
           </div>
           <div class="ga-header-actions">
             <button type="button" id="exportCsv" class="btn btn-sm btn-outline-primary" title="Unduh riwayat generasi (CSV)">Ekspor CSV</button>
-            <button type="button" id="resetChart" class="btn btn-sm btn-outline-secondary" title="Kosongkan grafik tanpa mengubah latihan">Reset Grafik</button>
           </div>
         </div>
         <div class="card-body">
@@ -1169,10 +1173,9 @@
             <div class="action-group">
               <div class="group-label">Brain</div>
               <div class="group-controls">
-                <button type="button" id="saveBrain" class="btn btn-sm btn-outline-success" title="Simpan brain terbaik ke browser">Simpan Brain</button>
-                <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success" title="Muat brain tersimpan">Muat Brain</button>
+                <button type="button" id="loadBrain" class="btn btn-sm btn-outline-success" title="Muat brain juara yang tersimpan">Muat Brain</button>
               </div>
-              <div class="group-hint">Simpan atau muat juara di browser ini.</div>
+              <div class="group-hint">Brain juara otomatis disimpan saat rekor. Muat untuk kembali ke juara tersimpan.</div>
             </div>
             <div class="action-group">
               <div class="group-label">Uji</div>

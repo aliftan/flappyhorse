@@ -41,10 +41,6 @@ function initGAChart() {
   if (exportButton) {
     exportButton.addEventListener('click', exportGAHistoryCsv);
   }
-  let resetButton = document.getElementById('resetChart');
-  if (resetButton) {
-    resetButton.addEventListener('click', resetGAHistory);
-  }
   window.addEventListener('resize', () => {
     renderGAChart();
     renderGADiversityChart();

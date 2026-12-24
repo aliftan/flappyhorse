@@ -69,10 +69,14 @@ function setup() {
   allTimeHighScoreSpan = select('#ahs');
   pipesPassedSpan = select('#nm');
   modeTitleSpan = select('#mode');
-  runBestButton = select('#best');  
-  runBestButton.mousePressed(toggleState1);
-  runStopButton = select('#stop');  
-  runStopButton.mousePressed(toggleState2);
+  runBestButton = select('#best');
+  if (runBestButton && runBestButton.elt) {
+    runBestButton.elt.addEventListener('click', toggleState1);
+  }
+  runStopButton = select('#stop');
+  if (runStopButton && runStopButton.elt) {
+    runStopButton.elt.addEventListener('click', toggleState2);
+  }
   initGAChart();
   initResearchUI();
   initNNArchitecture();

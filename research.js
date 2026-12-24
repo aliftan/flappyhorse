@@ -4,15 +4,13 @@
 let activeSeed = 12345;
 let generalizationResult = null;
 let stressTestResult = null;
+let stressRunning = false;
+let stressRunToken = 0;
 
 function initResearchUI() {
   let applyButton = document.getElementById('applySeed');
   if (applyButton) {
     applyButton.addEventListener('click', handleApplySeed);
-  }
-  let saveButton = document.getElementById('saveBrain');
-  if (saveButton) {
-    saveButton.addEventListener('click', handleSaveBrain);
   }
   let loadButton = document.getElementById('loadBrain');
   if (loadButton) {
@@ -174,6 +172,9 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   mutationStrength = GAME_CONFIG.mutationStrength.initial;
   generalizationResult = null;
   stressTestResult = null;
+  stressRunToken += 1;
+  stressRunning = false;
+  setStressButtonRunning(false);
   resetGAHistory();
 
   activeBirds = [];
@@ -255,6 +256,13 @@ function updateSavedBrainInfo() {
     return;
   }
   let saved = readSavedBrain();
+  let loadButton = document.getElementById('loadBrain');
+  if (loadButton) {
+    loadButton.disabled = !saved;
+    loadButton.title = saved ?
+      'Muat brain juara yang tersimpan' :
+      'Belum ada brain tersimpan';
+  }
   if (!saved) {
     info.textContent = 'Belum ada brain tersimpan';
     return;
@@ -262,19 +270,6 @@ function updateSavedBrainInfo() {
   info.textContent = 'Tersimpan: Gen ' + saved.generation +
     ' · skor ' + formatGAScore(saved.score) + ' · seed ' + saved.seed +
     ' · ' + getDifficultyLabel(saved.difficulty || 'hard');
-}
-
-function handleSaveBrain() {
-  let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
-  if (!bird) {
-    return;
-  }
-  let score = highScore || bird.score || 0;
-  let ok = writeBrainToStorage(bird, score, generation);
-  let info = document.getElementById('brainSavedInfo');
-  if (info && !ok) {
-    info.textContent = 'Gagal menyimpan brain.';
-  }
 }
 
 function autoSaveBestBrain(bird, score, gen) {
@@ -453,70 +448,110 @@ function renderStressResult() {
   }
 }
 
-function handleRunStressTest() {
-  let statusEl = document.getElementById('stressStatus');
-  if (statusEl) {
-    statusEl.textContent = 'Menjalankan uji stress...';
+function setStressButtonRunning(running) {
+  let button = document.getElementById('runStressTest');
+  if (!button) {
+    return;
   }
-  window.setTimeout(runStressTest, 10);
+  button.disabled = running;
+  button.textContent = running ? 'Menguji...' : 'Jalankan Uji Stress';
 }
 
-function runStressTest() {
+function handleRunStressTest() {
+  if (stressRunning) {
+    return;
+  }
   let bird = bestBird || (activeBirds.length ? activeBirds[0] : null);
   let statusEl = document.getElementById('stressStatus');
   if (!bird) {
     if (statusEl) {
       statusEl.textContent = 'Belum ada burung untuk diuji.';
     }
-    return null;
+    return;
   }
+  stressRunning = true;
+  let token = ++stressRunToken;
+  let brain = bird.brain;
   let seeds = GAME_CONFIG.stressTestSeeds.slice();
   let maxFrames = GAME_CONFIG.stressTestMaxFrames;
+  let difficulty = GAME_CONFIG.difficulty;
+  let startGeneration = generation;
+  let trainingSeed = activeSeed;
   let started = Date.now();
   let results = [];
   let scores = [];
   let totalScore = 0;
   let totalPipes = 0;
   let passCount = 0;
-  for (let i = 0; i < seeds.length; i++) {
-    let episode = simulateBrainEpisode(bird.brain, seeds[i], maxFrames);
-    let passed = episode.score >= maxFrames;
-    results.push({
-      seed: seeds[i],
-      score: episode.score,
-      pipes: episode.pipes,
-      passed: passed
-    });
-    scores.push(episode.score);
-    totalScore += episode.score;
-    totalPipes += episode.pipes;
-    if (passed) {
-      passCount += 1;
-    }
+  let index = 0;
+  setStressButtonRunning(true);
+
+  function finishRun() {
+    let sorted = scores.slice().sort((a, b) => a - b);
+    let n = results.length;
+    stressTestResult = {
+      generation: startGeneration,
+      difficulty: difficulty,
+      trainingSeed: trainingSeed,
+      maxFrames: maxFrames,
+      targetPipes: Math.floor(maxFrames / GAME_CONFIG.pipeInterval),
+      results: results,
+      passCount: passCount,
+      passRate: n > 0 ? passCount / n : 0,
+      best: n > 0 ? sorted[n - 1] : 0,
+      median: percentileFromSorted(sorted, 0.5),
+      p10: percentileFromSorted(sorted, 0.1),
+      worst: n > 0 ? sorted[0] : 0,
+      averageScore: n > 0 ? totalScore / n : 0,
+      averagePipes: n > 0 ? totalPipes / n : 0,
+      elapsedMs: Date.now() - started,
+      timestamp: new Date().toISOString()
+    };
+    stressRunning = false;
+    setStressButtonRunning(false);
+    renderStressResult();
+    updateResearchReport();
   }
-  let sorted = scores.slice().sort((a, b) => a - b);
-  let n = results.length;
-  stressTestResult = {
-    generation: generation,
-    difficulty: GAME_CONFIG.difficulty,
-    trainingSeed: activeSeed,
-    maxFrames: maxFrames,
-    targetPipes: Math.floor(maxFrames / GAME_CONFIG.pipeInterval),
-    results: results,
-    passCount: passCount,
-    passRate: n > 0 ? passCount / n : 0,
-    best: n > 0 ? sorted[n - 1] : 0,
-    median: percentileFromSorted(sorted, 0.5),
-    p10: percentileFromSorted(sorted, 0.1),
-    worst: n > 0 ? sorted[0] : 0,
-    averageScore: n > 0 ? totalScore / n : 0,
-    averagePipes: n > 0 ? totalPipes / n : 0,
-    elapsedMs: Date.now() - started,
-    timestamp: new Date().toISOString()
-  };
-  renderStressResult();
-  updateResearchReport();
-  return stressTestResult;
+
+  function step() {
+    if (token !== stressRunToken) {
+      stressRunning = false;
+      setStressButtonRunning(false);
+      return;
+    }
+    if (index >= seeds.length) {
+      finishRun();
+      return;
+    }
+    if (statusEl) {
+      statusEl.textContent = 'Menguji seed ' + (index + 1) + '/' + seeds.length + '...';
+    }
+    window.setTimeout(() => {
+      if (token !== stressRunToken) {
+        stressRunning = false;
+        setStressButtonRunning(false);
+        return;
+      }
+      let episode = simulateBrainEpisode(brain, seeds[index], maxFrames);
+      let passed = episode.score >= maxFrames;
+      results.push({
+        seed: seeds[index],
+        score: episode.score,
+        pipes: episode.pipes,
+        passed: passed
+      });
+      scores.push(episode.score);
+      totalScore += episode.score;
+      totalPipes += episode.pipes;
+      if (passed) {
+        passCount += 1;
+      }
+      index += 1;
+      step();
+    }, 0);
+  }
+
+  step();
 }
 
 function runGeneralizationTest(brain, stats, isAuto) {
@@ -567,11 +602,26 @@ function handleEvaluateBest() {
   if (!bird) {
     return;
   }
+  let button = document.getElementById('evaluateBest');
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Menguji...';
+  }
+  let brain = bird.brain;
   let stats = {
     generation: generation,
     best: highScore || bird.score || 0
   };
-  runGeneralizationTest(bird.brain, stats, false);
+  window.setTimeout(() => {
+    try {
+      runGeneralizationTest(brain, stats, false);
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Uji Generalisasi';
+      }
+    }
+  }, 10);
 }
 
 // ---------- Research report ----------
