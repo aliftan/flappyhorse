@@ -45,8 +45,7 @@ let runBestButton;
 let runStop = false;
 let runStopButton;
 
-// Decorative animated clouds and live chart cadence
-let clouds = [];
+// Live chart cadence
 let liveChartTick = 0;
 
 function preload() {
@@ -77,11 +76,8 @@ function setup() {
   initResearchUI();
   initNNArchitecture();
 
-  // Seed the deterministic RNG before creating clouds and population
+  // Seed the deterministic RNG before creating the population
   applySeedToRNG(readSeedInput());
-
-  // Decorative parallax clouds (deterministic, do not consume simulation RNG)
-  initClouds();
 
   // Create a population
   for (let i = 0; i < totalPopulation; i++) {
@@ -92,20 +88,6 @@ function setup() {
   updateGAStatus('Training - Generation ' + generation, 'training');
   updateMutationDisplay();
   updateResearchReport();
-}
-
-// Deterministic decorative clouds so visuals never alter simulation RNG
-function initClouds() {
-  clouds = [];
-  for (let i = 0; i < 7; i++) {
-    clouds.push({
-      x: -100 + i * 175,
-      y: 40 + ((i * 53) % 210),
-      scale: 0.65 + ((i * 37) % 70) / 100,
-      speed: 0.16 + ((i * 29) % 28) / 100,
-      alpha: 70 + ((i * 23) % 55)
-    });
-  }
 }
 
 // Toggle the state of the simulation.
@@ -164,7 +146,7 @@ function toggleState2() {
 }
 
 function draw() {
-  background(bgImg);
+  drawBackgroundCover();
   drawSkyEffects();
 
   // Real FPS readout (target 60 FPS, up to 20x simulation speed)
@@ -309,7 +291,24 @@ function draw() {
 
 }
 
-// Animated sky decoration: soft sun glow and drifting parallax clouds
+// Draw the wide background with cover-cropping so the artwork keeps its
+// aspect ratio instead of being stretched. The background already includes
+// clouds, so only the sun glow is added on top (no second cloud layer).
+function drawBackgroundCover() {
+  if (!bgImg) {
+    background('#bde7fa');
+    return;
+  }
+  let iw = bgImg.width || width;
+  let ih = bgImg.height || height;
+  let scale = Math.max(width / iw, height / ih);
+  let dw = iw * scale;
+  let dh = ih * scale;
+  imageMode(CORNER);
+  image(bgImg, (width - dw) / 2, (height - dh) / 2, dw, dh);
+}
+
+// Soft sun glow in the upper right
 function drawSkyEffects() {
   noStroke();
 
@@ -321,26 +320,13 @@ function drawSkyEffects() {
   fill(255, 247, 210, 235);
   ellipse(width - 165, 112, 92, 92);
 
-  // Drifting clouds
-  for (let i = 0; i < clouds.length; i++) {
-    let c = clouds[i];
-    c.x -= c.speed;
-    if (c.x < -160) {
-      c.x = width + 160;
-      c.y = 40 + ((i * 71 + Math.floor(c.x)) % 210);
-    }
-    fill(255, 255, 255, c.alpha);
-    ellipse(c.x, c.y, 92 * c.scale, 38 * c.scale);
-    ellipse(c.x - 34 * c.scale, c.y + 8 * c.scale, 62 * c.scale, 28 * c.scale);
-    ellipse(c.x + 36 * c.scale, c.y + 6 * c.scale, 70 * c.scale, 30 * c.scale);
-    ellipse(c.x + 4 * c.scale, c.y - 16 * c.scale, 58 * c.scale, 34 * c.scale);
-  }
-
   // Soft warm light near the top edge
   let ctx = drawingContext;
   let glow = ctx.createLinearGradient(0, 0, 0, 160);
   glow.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
   glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.save();
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, 160);
+  ctx.restore();
 }

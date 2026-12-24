@@ -134,7 +134,6 @@ function restartExperiment(seed, brain, initialHighScore, difficultyName) {
   generalizationResult = null;
   stressTestResult = null;
   resetGAHistory();
-  initClouds();
 
   activeBirds = [];
   allBirds = [];
