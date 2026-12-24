@@ -9,25 +9,19 @@ function getNNArchitectureSource() {
   let biasO = c.outputNodes;
   let lines = [
     'flowchart TB',
-    '  subgraph INPUT["INPUT · ' + c.inputNodes + ' SENSOR"]',
-    '    direction LR',
-    '    I0["x1 · jarak pipa<br/>(closest.x - bird.x) / width"]',
-    '    I1["x2 · tepi atas<br/>gapTop / height"]',
-    '    I2["x3 · tepi bawah<br/>gapBottom / height"]',
-    '    I3["x4 · posisi y<br/>bird.y / height"]',
-    '    I4["x5 · kecepatan<br/>velocity / 12"]',
-    '    I5["x6 · offset tengah<br/>(bird.y - gapCenter) / (height/2)"]',
-    '  end',
+    '  I0["x1 · jarak pipa"]',
+    '  I1["x2 · tepi atas"]',
+    '  I2["x3 · tepi bawah"]',
+    '  I3["x4 · posisi y"]',
+    '  I4["x5 · kecepatan"]',
+    '  I5["x6 · offset tengah"]',
     '  H["HIDDEN · ' + c.hiddenNodes + ' neuron · sigmoid<br/>' +
       weightIh + ' bobot + ' + biasH + ' bias"]',
-    '  subgraph OUTPUT["OUTPUT · ' + c.outputNodes + ' NEURON"]',
-    '    direction LR',
-    '    O0["action[0]<br/>diam"]',
-    '    O1["action[1]<br/>flap"]',
-    '  end',
-    '  DEC{"action[1] &gt; action[0]?"}',
-    '  FLAP["FLAP<br/>velocity += lift (' + c.lift + ')"]',
-    '  FALL["MELUNCUR<br/>velocity += gravity (' + c.gravity + ')"]',
+    '  O0["OUTPUT 0 · diam"]',
+    '  O1["OUTPUT 1 · flap"]',
+    '  DEC(["action[1] &gt; action[0]?"])',
+    '  FLAP["FLAP · lift (' + c.lift + ')"]',
+    '  FALL["MELUNCUR · gravity (' + c.gravity + ')"]',
     '  I0 --> H',
     '  I1 --> H',
     '  I2 --> H',
@@ -48,9 +42,7 @@ function getNNArchitectureSource() {
     '  class H hidden;',
     '  class O0,O1 output;',
     '  class DEC decision;',
-    '  class FLAP,FALL output;',
-    '  style INPUT fill:#f8fbff,stroke:#dbe7f7,stroke-width:1px,color:#5b6675;',
-    '  style OUTPUT fill:#f6fdf9,stroke:#d4efe1,stroke-width:1px,color:#5b6675;'
+    '  class FLAP,FALL output;'
   ];
   let totalParams = weightIh + weightHo + biasH + biasO;
   return {
@@ -99,9 +91,9 @@ function initNNArchitecture() {
         curve: 'basis',
         useMaxWidth: true,
         htmlLabels: true,
-        padding: 14,
-        nodeSpacing: 26,
-        rankSpacing: 34
+        padding: 12,
+        nodeSpacing: 14,
+        rankSpacing: 20
       },
       themeVariables: {
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
